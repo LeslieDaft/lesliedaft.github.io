@@ -1,4 +1,4 @@
-import { speedAt } from './physics.mjs?v=2';
+import { milesAt, speedAt } from './physics.mjs?v=3';
 
 const $ = (selector) => document.querySelector(selector);
 const canvas = $('.stage canvas');
@@ -106,10 +106,9 @@ document.addEventListener('visibilitychange', () => {
 function step(dt) {
   const nextTime = time + dt;
   const nextSpeed = speedAt(active, setting, nextTime);
-  const travel = mph * dt / 6 * speedAt(active, setting, time) +
-    mph * dt * (2 / 3) * speedAt(active, setting, time + dt / 2) +
-    mph * dt / 6 * nextSpeed;
-  if (!Number.isFinite(nextSpeed) || !Number.isFinite(distance + travel)) {
+  const nextDistance = milesAt(active, setting, nextTime);
+  const travel = (nextDistance - distance) * 1609.344;
+  if (!Number.isFinite(nextSpeed) || !Number.isFinite(travel)) {
     state = 'limit';
     pause.disabled = true;
     status.textContent = 'Numerical limit reached. Restart to try a different speed curve.';
@@ -117,7 +116,7 @@ function step(dt) {
   }
 
   time = nextTime;
-  distance += travel;
+  distance = nextDistance;
   roadPhase = (roadPhase + travel % 12) % 12;
   buildingPhase = (buildingPhase + travel % 630) % 630;
   for (const car of cars) {
@@ -130,7 +129,7 @@ function updateHud() {
   const speed = speedAt(active, setting, time);
   $('#speed').textContent = speed >= 1e6 ? speed.toExponential(2) : speed.toFixed(1);
   $('#time').textContent = time.toFixed(1);
-  const miles = distance / 1609.344;
+  const miles = distance;
   $('#distance').textContent = miles >= 1e6 ? miles.toExponential(2) : miles.toFixed(2);
 }
 
@@ -264,15 +263,10 @@ for (const field of curveFields) field.addEventListener('input', () => {
 });
 scaleField.addEventListener('change', drawComparison);
 function samples(key, param, end) {
-  const count = 200, dt = end / count;
-  let miles = 0;
+  const count = 200;
   return Array.from({length:count+1}, (_, i) => {
-    const t = i * dt, v = speedAt(key,param,t);
-    if (i) {
-      const a = speedAt(key,param,t-dt), b = speedAt(key,param,t-dt/2);
-      miles += (a*(dt/21600) + b*(dt/5400) + v*(dt/21600));
-    }
-    return {t,v,d:miles};
+    const t = end * (i / count);
+    return {t, v:speedAt(key,param,t), d:milesAt(key,param,t)};
   });
 }
 function chart(canvas, series, key, end) {
@@ -313,11 +307,6 @@ function drawComparison(){
     if(document.activeElement!==field || field.disabled) field.value=field.disabled?setting:settings[key];
   }
   const series=curves.map(([key,label,color])=>({label,color,key,points:samples(key,state!=='ready'&&key===active?setting:settings[key],end)}));
-  // The active run's distance is already integrated at the simulation's finer timestep.
-  if(state!=='ready' && time>0) {
-    const s=series.find(s=>s.key===active);
-    s.points[s.points.length-1].d=distance/1609.344;
-  }
   chart($('#speed-chart'),series,'v',end);
   chart($('#distance-chart'),series,'d',end);
   $('#graph-time').textContent=(state==='ready'?'Preview: ':'Elapsed: ')+fmt(state==='ready'?end:time)+' s';
