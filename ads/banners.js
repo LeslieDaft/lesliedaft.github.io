@@ -1,6 +1,9 @@
 /* Manual banners only: one request per slot, never refresh on a timer. */
 (() => {
   'use strict';
+  const bannerStyle = document.createElement('style');
+  bannerStyle.textContent = '.daft-ad-band:has(ins[data-ad-status="unfilled"]){display:none}';
+  document.head.append(bannerStyle);
   const requested = new WeakSet();
   function privacyLink() {
     const existing = [...document.querySelectorAll('a[href]')].find(a => /(?:^|\/)privacy\.html(?:[?#]|$)/.test(a.getAttribute('href')));
