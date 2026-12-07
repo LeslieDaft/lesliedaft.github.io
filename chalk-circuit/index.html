@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chalk Circuit · Daft Arcade</title><style>
+*{box-sizing:border-box}body{margin:0;background:#182427;color:#f8f4e6;font:16px system-ui,sans-serif}main{width:min(100%,520px);margin:auto;padding:18px}a{color:#c6ddd2}h1{font-size:clamp(40px,9vw,60px);line-height:1;letter-spacing:-.07em;margin:22px 0 10px}p{line-height:1.45}header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}#wall{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:10px;background:repeating-linear-gradient(158deg,#435254 0 31px,#405052 32px 35px,#495759 36px 68px);border-radius:12px}#wall>*{aspect-ratio:1;display:grid;place-items:center}button{font:inherit;cursor:pointer;color:inherit}#wall button{width:78%;height:64%;align-self:center;justify-self:center;border-radius:45% 55% 39% 32%;background:#718080;border:2px solid transparent;box-shadow:inset 0 -4px #0003;font-weight:bold}#wall button:disabled{cursor:default;color:white;opacity:1}#wall button.reach{border:3px solid #fff2ad;background:#686544}#wall button.finish{background:#ac4936}#wall button.here{background:#bbf29a;color:#142a24}button:focus-visible,a:focus-visible{outline:3px solid white;outline-offset:2px}footer button{background:#d5edaa;border:0;border-radius:6px;color:#142422;padding:10px 15px;font-weight:bold}#message{min-height:44px}small{color:#c4d4cb}</style></head><body><main><header><a href="../">← Daft Arcade</a><small id="round"></small></header><h1>Chalk Circuit</h1><p>Climb from <b>YOU</b> to <b>TOP</b> in as few moves as possible. Each reach goes two spaces one way and one sideways, like a chess knight. Pick any outlined hold.</p><div id="wall" role="group" aria-label="Climbing wall"></div><p id="message" role="status"></p><footer><button id="reset">Retry route</button><button id="next" hidden>Next route →</button></footer></main><script>
+const wall=document.getElementById('wall'),message=document.getElementById('message'),next=document.getElementById('next');
+let route=1,total=0,holds,start,goal,par,position,moves;
+function adjacent(a,b){return Math.abs(a%6-b%6)*Math.abs(Math.floor(a/6)-Math.floor(b/6))===2}
+function generate(){
+ let seed=route*9781;function random(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+ do{
+ start=30+Math.floor(random()*6);holds=Array.from({length:36},(_,i)=>i===start||random()<0.66);
+ const distance=Array(36).fill(-1),queue=[start];distance[start]=0;
+ for(const from of queue){for(let to=0;to<36;to++){if(holds[to]&&distance[to]<0&&adjacent(from,to)){distance[to]=distance[from]+1;queue.push(to)}}}
+ goal=distance.slice(0,6).indexOf(Math.max(...distance.slice(0,6)));par=distance[goal];
+ }while(par<4);restart()
+}
+function restart(){position=start;moves=0;draw()}
+function draw(){
+ const won=position===goal;wall.replaceChildren();
+ for(let i=0;i<36;i++){const cell=document.createElement(holds[i]?'button':'span');
+ if(holds[i]){const reach=!won&&adjacent(position,i);
+ cell.className=[reach?'reach':'',i===goal?'finish':'',i===position?'here':''].join(' ');
+ cell.textContent=i===position?'YOU':i===goal?'TOP':'•';cell.disabled=!reach;
+ cell.setAttribute('aria-label',(i===goal?'Top hold':'Hold')+' row '+(1+Math.floor(i/6))+', column '+(1+i%6));
+ cell.onclick=()=>{position=i;moves++;draw();(wall.querySelector('button:enabled')||next).focus({preventScroll:true})}}
+ wall.append(cell)}
+ document.getElementById('round').textContent='Route '+route+' / 5';
+ message.textContent=won?(moves===par?'Perfect route! ':'Topped out! ')+moves+' moves · par '+par:'Moves '+moves+' · Par '+par;
+ next.hidden=!won;next.textContent=route===5?'Finish circuit':'Next route →'
+}
+document.getElementById('reset').onclick=restart;
+next.onclick=()=>{if(route===6){route=1;total=0;document.getElementById('reset').hidden=false;generate();return}
+ total+=moves-par;route++;if(route<=5){generate();return}
+ message.textContent='Circuit complete! '+(total===0?'All five routes on par.':total+' moves over par across five routes.');document.getElementById('reset').hidden=true;next.textContent='Play again'};
+generate();
+</script></body></html>
