@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Fencewalk · The Orchard Gate</title><style>
-*{box-sizing:border-box}body{margin:0;background:#142721;color:#fff1d0;font:16px system-ui;min-height:100svh;display:grid;place-content:center}main{width:min(100vw,1200px)}header,footer,nav{display:flex;align-items:center;justify-content:space-between;padding:8px 2%;gap:8px}h1{font:italic bold clamp(24px,4vw,46px) Georgia;margin:0}header span{letter-spacing:.13em;text-transform:uppercase;font-size:12px}canvas{width:100%;display:block;background:#5e7051}button{background:#f4dbac;color:#25372d;border:0;border-radius:6px;padding:12px 18px;font-weight:bold;touch-action:none;user-select:none}nav{justify-content:flex-start}nav button:last-child{margin-left:auto}footer{font-size:13px}section{position:relative}#panel{position:absolute;left:5%;top:10%;max-width:89%;background:#192e26ee;padding:clamp(12px,2vw,28px);border-left:4px solid #e4b875}h2{font:italic bold clamp(21px,4vw,46px) Georgia;margin:0}p{margin:8px 0 14px}@media(max-height:520px){main{width:min(100vw,152vh)}header,footer{display:none}nav{padding:3px}button{padding:6px 14px}}
-</style><main><header><h1>Fencewalk</h1><span>The orchard gate</span></header><section><canvas id=c width=1000 height=500 aria-label="Backyard platform game"></canvas><div id=panel><h2 id=title>The orchard gate</h2><p id=msg>Hold toward a brick wall to climb. Jump on mice and crows, then pounce on the squirrel three times.</p><button id=start>Enter the garden →</button></div></section><nav><button data-k=l aria-label="Move left">◀</button><button data-k=r aria-label="Move right">▶</button><button data-k=j>Jump ↑</button></nav><footer><span>← → or A D to move · Space to jump</span><span id=status></span></footer></main><script>
-const ctx=c.getContext('2d'), art=["skyline.webp", "walk.webp", "leap.webp", "crouch.webp", "squirrel.webp"].map(src=>Object.assign(new Image(),{src})), keys={};
+*{box-sizing:border-box}body{margin:0;background:#142721;color:#fff1d0;font:16px system-ui;min-height:100svh;display:grid;place-content:center}main{width:min(100vw,1200px)}header,footer,nav{display:flex;align-items:center;justify-content:space-between;padding:8px 2%;gap:8px}h1{font:italic bold clamp(24px,4vw,46px) Georgia;margin:0}header span{letter-spacing:.13em;text-transform:uppercase;font-size:12px}canvas{width:100%;display:block;background:#5e7051}button{background:#f4dbac;color:#25372d;border:1;border-radius:6px;padding:12px 18px;font-weight:bold;touch-action:none;user-select:none}nav{justify-content:flex-start}nav button:last-child{margin-left:auto}footer{font-size:13px}section{position:relative}#panel{position:absolute;left:5%;top:10%;max-width:89%;background:#192e26ee;padding:clamp(12px,2vw,28px);border-left:4px solid #e4b875}h2{font:italic bold clamp(21px,4vw,46px) Georgia;margin:0}p{margin:8px 0 14px}@media(max-height:520px){main{width:min(100vw,152vh)}header,footer{display:none}nav{padding:3px}button{padding:6px 14px}}
+body{background:radial-gradient(ellipse at top,#233e43,#0b171f 85%);color:#ffefcf}main{width:min(96vw,146vh,1600px)}header,footer{padding:1% 0}h1{color:#ffda8e}section{overflow:hidden;border-radius:16px;box-shadow:0 12px 42px #0006;isolation:isolate}button{cursor:pointer;background:#ffcf77;border-radius:99px;font:700 clamp(11px,1.2vw,17px) system-ui;padding:.7em 1.6em;box-shadow:inset 0 -3px #80380940}button:active{transform:translateY(2px)}#panel{left:0;top:0;width:54%;height:100%;padding:0 0 0 5%;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;background:linear-gradient(90deg,#091928fc,#112333ce 61%,transparent);border:0;pointer-events:none}#panel[hidden]{display:none}#panel button{pointer-events:auto}#panel:before{content:'01   /   APPLE TREE LANE';font:bold clamp(8px,1vw,16px) system-ui;letter-spacing:.2em;color:#ffd68e}h2{font-size:clamp(20px,min(5vw,7vh),80px);line-height:.97;max-width:7em;margin:.2em 0}p{font:500 clamp(10px,min(1.25vw,2vh),21px)/1.5 system-ui;max-width:73%;margin:0 0 1.3em}nav{padding:8px 0}nav button{min-width:15vw}#pause{min-width:0;margin-right:auto;margin-left:0}nav button:last-child{order:2;margin-left:auto}#pause{margin:auto}@media(pointer:fine){nav button[data-k]{display:none}nav{float:right}}@media(max-width:650px){main{width:100vw}footer,header span{display:none}#panel{width:75%}p{line-height:1.1;margin-bottom:5px}section{border-radius:0}nav button{min-width:22vw}}@media(max-height:520px){main{width:min(100vw,165svh)}nav{padding:2px}button{padding:.5em 1.2em}}</style><main><header><h1>Fencewalk</h1><span>The orchard gate</span></header><section><canvas id=c width=2000 height=1000 aria-label="Backyard platform game"></canvas><div id=panel><h2 id=title>The orchard gate</h2><p id=msg>Hold toward walls to climb. Jump on mice and crows. Land three pounces on the squirrel.</p><button id=start>Enter the garden →</button></div></section><nav><button id=pause style="order:0">Pause</button><button data-k=l aria-label="Move left">◀</button><button data-k=r aria-label="Move right">▶</button><button data-k=j>Jump ↑</button></nav><footer><span>← → or A D to move · Space to jump</span><span id=status></span></footer></main><script>
+const ctx=c.getContext('2d'), art=["valley.webp","atlas.webp"].map(src=>Object.assign(new Image(),{src})), keys={};
 const fence=[[0,460,395],[520,240,365],[830,260,330],[1150,340,375],[1560,220,340],[1850,300,305],[2210,300,365],[2570,900,385]];
 let x,y,vy,face,ground,cam,lives,hp,time=0,stage='intro',checkpoint,inv,bossX,shots,nextShot,grace,buffer;
 const walls=[[287,82,198,395],[1240,112,170,375],[2310,84,145,365]];
@@ -12,14 +12,14 @@ function enemyPosition([kind,center,floor,range],i){
  return [center+Math.sin(phase)*range,floor+(kind==='crow'?18*Math.sin(phase*2):0),Math.cos(phase)>0?1:-1]
 }
 function reset(){defeated=new Set();climbing=false;x=90;y=395;vy=0;face=1;ground=true;cam=0;lives=9;hp=3;checkpoint=0;inv=0;bossX=3170;shots=[];nextShot=1;grace=0;buffer=0}
-reset();start.onclick=()=>{reset();stage='play';panel.hidden=true};
+reset();start.onclick=()=>{start.blur();if(stage==="paused"){toggle();return}sound(440);reset();picked.clear();stage='play';panel.hidden=true};
 function key(k,v){if(k==='j'&&v&&!keys.j)buffer=.14;keys[k]=v}
 const bindings={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',Space:'j',ArrowUp:'j',KeyW:'j'};
-onkeydown=e=>{if(bindings[e.code]&&stage==='play'){e.preventDefault();key(bindings[e.code],true)}};onkeyup=e=>key(bindings[e.code],false);
+onkeydown=e=>{if(e.repeat&&['Space','Enter','KeyP','Escape'].includes(e.code))return;if(e.code==='KeyP'||e.code==='Escape')toggle();if(stage!=='play'&&['Enter','Space'].includes(e.code)){e.preventDefault();start.click();return}if(bindings[e.code]&&stage==='play'){e.preventDefault();key(bindings[e.code],true)}};onkeyup=e=>key(bindings[e.code],false);
 document.querySelectorAll('[data-k]').forEach(b=>{b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);key(b.dataset.k,true)};b.onlostpointercapture=()=>key(b.dataset.k,false)});onblur=()=>{for(const k in keys)keys[k]=false};
 function end(win){stage='end';panel.hidden=false;title.textContent=win?'The fence is yours.':'Out of lives';msg.textContent=win?'The squirrel yields the orchard gate.':'The garden is ready for another run.';start.textContent='Play again'}
-function hurt(){if(--lives<=0)return end(false);x=checkpoint?2630:90;y=checkpoint?385:395;vy=0;inv=1.3;shots=[];ground=true}
-function step(d){time+=d;if(stage!=='play')return;inv-=d;buffer-=d;grace=ground?.1:grace-d;
+function hurt(){sound(160,-100);burst(x,y-22);if(--lives<=0)return end(false);cam=checkpoint?2310:0;x=checkpoint?2630:90;y=checkpoint?385:395;vy=0;inv=1.3;shots=[];ground=true}
+function step(d){if(stage==="paused")return;time+=d;for(let p of sparks){p.x+=p.v*d;p.y+=p.w*d;p.w+=600*d;p.t-=d}sparks=sparks.filter(p=>p.t>0);if(stage!=='play')return;inv-=d;buffer-=d;grace=ground?.1:grace-d;
 let move=(+!!keys.r)-(+!!keys.l);const before=x;climbing=false;if(move)face=move;x=Math.max(28,Math.min(3430,x+move*300*d));
 for(const [left,width,top,base] of walls){
  if(y<=top||y-39>=base)continue;
@@ -28,50 +28,73 @@ for(const [left,width,top,base] of walls){
  if(side&&move===side){x=side===1?left-14:right+14;y=Math.max(top,y-155*d);vy=0;climbing=true;ground=false;
  if(y===top){x+=side*17;ground=true;climbing=false}break}
 }
-if(buffer>0&&grace>0){vy=-585;ground=false;grace=buffer=0}
+if(buffer>0&&grace>0){sound(370);vy=-585;ground=false;grace=buffer=0}
 let old=y;if(!climbing)vy+=1450*d;y+=vy*d;ground=false;
 for(const [a,w,h] of [...fence,...walls])if(x>a-6&&x<a+w+6&&old<=h+.1&&y>=h&&vy>=0){y=h;ground=true;vy=0;break}
 for(let i=0;i<patrols.length;i++){
  if(defeated.has(i))continue;
  const [ex,ey]=enemyPosition(patrols[i],i),head=ey-22;
  if(Math.abs(x-ex)>27)continue;
- if(vy>0&&old<=head+2&&y>=head){defeated.add(i);vy=-415;y=head;ground=false}
+ if(vy>0&&old<=head+2&&y>=head){burst(ex,ey-15);sound(600);defeated.add(i);vy=-415;y=head;ground=false}
  else if(inv<=0&&y>head+2&&y-35<ey){hurt();return}
 }
 if(y>600){hurt();return}if(x>2600&&ground)checkpoint=1;
 bossX=3160+Math.sin(time*1.7)*115;
 if(x>2650&&(nextShot-=d)<=0){shots.push({x:bossX-30,y:335,v:x<bossX?-220:220});nextShot=2.6}
 for(const s of shots)s.x+=s.v*d;shots=shots.filter(s=>Math.abs(s.x-bossX)<620);
-if(inv<=0&&Math.abs(x-bossX)<49&&y>310&&old<330&&vy>0){hp--;vy=-530;y=311;inv=.48;if(!hp)end(true)}
+if(inv<=0&&Math.abs(x-bossX)<49&&y>310&&old<330&&vy>0){burst(bossX,315);sound(780);hp--;vy=-530;y=311;inv=.48;if(!hp)end(true)}
 else if(inv<=0&&((Math.abs(x-bossX)<39&&y>328)||shots.some(s=>Math.abs(s.x-x)<18&&s.y<y&&s.y>y-45)))hurt();
-cam+=(Math.min(2470,Math.max(0,x-310))-cam)*(1-Math.exp(-8*d))}
-function rect(a,b,w,h,color){ctx.fillStyle=color;ctx.fillRect(a,b,w,h)}
-function sprite(i,a,b,w,dir=1){let im=art[i];if(!im.naturalWidth)return;let h=w*im.height/im.width;ctx.save();ctx.translate(a,b);ctx.scale(dir,1);ctx.drawImage(im,-w/2,-h,w,h);ctx.restore()}
-function draw(){if(art[0].naturalWidth)ctx.drawImage(art[0],-cam*.42,0,2050,540);
-ctx.save();ctx.translate(-cam,0);
-for(const [a,w,h] of fence){if(a>cam+1000||a+w<cam)continue;ctx.save();ctx.beginPath();ctx.rect(a,h,w,510-h);ctx.clip();
-for(let i=0;i<w;i+=32){let n=Math.sin((a+i)*2.17);rect(a+i,h,31,200,'hsl(24 30% '+(30+5*n)+'%)');rect(a+i+2,h,2,200,'#98724e');for(let j=0;j<4;j++){ctx.beginPath();let u=a+i+5+j*6;ctx.moveTo(u,h);ctx.bezierCurveTo(u+8,h+45,u-8,h+72,u+2,h+144);ctx.strokeStyle='#533e32';ctx.stroke()}rect(a+i+14,h+14,3,3,'#403529')}
-rect(a,h,w,7,'#e7bd7c');rect(a,h+7,w,4,'#684733');ctx.restore()}
-for(const [a,w,h,base] of walls){
- ctx.save();ctx.beginPath();ctx.rect(a,h,w,base-h);ctx.clip();rect(a,h,w,base-h,'#473f47');
- for(let row=0;h+row*15<base;row++)for(let j=-1;j<w/32+1;j++){
- const px=a+j*32+(row%2)*16,py=h+row*15;
- rect(px,py,30,13,'hsl('+ (10+row%5)+' 27% '+(35+7*Math.sin(j*4+row))+ '%)');rect(px,py,30,2,'#aa8173')}
- rect(a,h,w,6,'#f2c89a');ctx.restore()}
- function oval(a,b,rx,ry,color,tilt=0){ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(a,b,rx,ry,tilt,0,7);ctx.fill()}
- patrols.forEach((p,i)=>{if(defeated.has(i))return;const [ex,ey,dir]=enemyPosition(p,i);
- ctx.save();ctx.translate(ex,ey);ctx.scale(dir,1);
- if(p[0]==='mouse'){ctx.strokeStyle='#d99b94';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-10,-7);ctx.quadraticCurveTo(-29,-4,-32,-16);ctx.stroke();
- oval(-2,-9,17,10,'#806b72');oval(10,-11,11,7,'#ac9390');oval(8,-19,5,6,'#d8a998');oval(15,-13,2,2,'#171928');oval(21,-10,2,2,'#f1b8ac')}
- else{oval(-1,-12,17,9,'#202c45');oval(10,-19,8,8,'#27354b');oval(-6,-18,6,18,'#445774',Math.sin(time*11)*.9-.4);oval(19,-19,6,2,'#c99d66');oval(12,-21,1.6,1.6,'#fff4c9')}
- ctx.restore()});
-rect(3326,248,11,137,'#714e36');rect(3295,238,73,12,'#af7747');rect(3301,194,4,44,'#654839');rect(3356,194,4,44,'#654839');ctx.fillStyle='#a34732';ctx.beginPath();ctx.moveTo(3286,197);ctx.lineTo(3332,164);ctx.lineTo(3376,197);ctx.fill();
-sprite(4,bossX,385+Math.sin(time*5)*2,104);
-for(const s of shots){ctx.fillStyle='#be803e';ctx.beginPath();ctx.ellipse(s.x,s.y,9,12,time*4,0,7);ctx.fill();rect(s.x-8,s.y-8,16,4,'#583a29')}
-let run=stage==='play'&&(keys.l||keys.r),pose=!ground?2:run?[1,2,3,2][Math.floor(time*10)%4]:1;
-ctx.globalAlpha=inv>0&&Math.sin(time*35)>0?.45:1;if(climbing){ctx.save();ctx.translate(x,y-18);ctx.rotate(-face*.97);sprite(Math.sin(time*17)>0?1:3,0,16,73,face);ctx.restore()}else sprite(pose,x,y+(ground?Math.sin(time*(run?18:3))*1.3:0),pose===2?112:85,face);ctx.restore();
-for(let i=0;i<18;i++){ctx.fillStyle='#ffdc8460';ctx.beginPath();ctx.arc((i*133+time*(5+i%4)-cam*.22+2000)%1000,(i*77+15*Math.sin(time+i))%470,1+i%2,0,7);ctx.fill()}
-if(stage==='play'){rect(18,16,114,34,'#192e26e8');ctx.fillStyle='#ffebc5';ctx.font='bold 17px Georgia';ctx.fillText('♥  '+lives+' lives',33,39);if(x>2550){rect(690,16,290,34,'#192e26ee');ctx.fillText('Squirrel   '+('◆ '.repeat(hp))+' · Jump on its head',702,39)}}
-document.getElementById('status').textContent=checkpoint?'Orchard gate checkpoint':'Apple Tree Lane'}
-let last=0;function frame(t){let dt=Math.min(.05,(t-last)/1000);last=t;while(dt>.00001){let d=Math.min(dt,1/120);step(d);dt-=d}draw();requestAnimationFrame(frame)}requestAnimationFrame(frame)
+for(let [a,b] of apples)if(!picked.has(a)&&Math.hypot(a-x,b-y+25)<36){picked.add(a);burst(a,b);sound(740+picked.size*25)}cam+=(Math.min(2470,Math.max(0,x-320))-cam)*(1-Math.exp(-8*d))}
+
+const apples=[[205,358],[330,161],[493,282],[788,258],[1088,238],[1295,130],[1524,278],[1817,230],[2176,235],[2352,105],[2543,293],[2880,305]],picked=new Set();
+let sparks=[],ac;
+function sound(f,r=230){try{ac??=new AudioContext();let o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.value=f;o.frequency.exponentialRampToValueAtTime(f+r,t+.15);g.gain.value=.065;g.gain.exponentialRampToValueAtTime(.001,t+.21);o.connect(g).connect(ac.destination);o.start();o.stop(t+.22)}catch{}}
+function burst(a,b){for(let i=0;i<15;i++)sparks.push({x:a,y:b,v:Math.random()*340-170,w:-Math.random()*300,t:.5})}
+function toggle(){if(stage==='play'){stage='paused';panel.hidden=false;title.textContent='Paused';msg.textContent='Hold toward a wall to climb. Jump to pounce.';start.textContent='Resume'}else if(stage==='paused'){stage='play';panel.hidden=true}pause.blur()}
+pause.onclick=toggle;addEventListener('blur',()=>{if(stage==='play')toggle()});
+const q=ctx,tiles=[[15,20,178,153],[198,48,197,106],[400,20,198,125],[10,250,170,117],[200,181,185,177],[401,177,199,195],[4,390,190,197],[202,378,196,210],[401,379,199,215]];
+function img(i,a,b,w,h=w*tiles[i][3]/tiles[i][2],dir=1,rot=0){q.save();q.translate(a,b);q.scale(dir,1);q.rotate(rot);q.drawImage(art[1],...tiles[i].map(n=>n*2.09),-w/2,-h,w,h);q.restore()}
+function dot(a,b,w,h,col,ang=0){q.fillStyle=col;q.beginPath();q.ellipse(a,b,w,h,ang,0,7);q.fill()}
+function apple(a,b){q.save();q.translate(a,b);dot(0,0,14,14,'#fff4ac');dot(0,0,12,12,'#8f2d27');dot(-1,-2,10,9,'#fa4430');dot(-5,-5,3,2,'#fff7cc',-.7);dot(4,-12,7,3,'#486f29',-.55);q.restore()}
+function tag(a,w,label){q.fillStyle='#0a182aec';q.beginPath();q.roundRect(a,16,w,37,19);q.fill();q.fillStyle='#fff4ce';q.font='bold 17px system-ui';q.fillText(label,a+16,41)}
+function draw(){
+q.setTransform(2,0,0,2,0,0);
+q.drawImage(art[0],-cam*.19,-53+Math.max(0,300-y)*.055,1470,735);
+q.save();q.translate(-cam,0);
+img(8,3340,393,228,246);
+for(let [a,w,b] of fence){
+ if(a+w<cam||a>cam+1000)continue;
+ let n=Math.round(w/148),u=w/n;
+ for(let j=0;j<n;j++)img(7,a+u*(j+.5),b+202,u*1.13,265,j%2?1:-1);
+}
+for(let [a,w,b,h] of walls){
+ q.fillStyle='#602e28';q.fillRect(a+6,b+9,w-12,h-b-9);
+ for(let k=h;k>b+w;k-=w*.82)img(6,a+w/2,k+4,w*1.08,w*1.1);
+ img(6,a+w/2,b+w*1.17,w*1.08,w*1.2)
+}
+for(let [a,b] of apples)if(!picked.has(a))apple(a,b+4*Math.sin(time*3+a));
+patrols.forEach((e,i)=>{if(defeated.has(i))return;let [a,b,f]=enemyPosition(e,i);if(e[0]==='mouse'){dot(a,b,22,4,'#26173188');img(3,a,b,51,34+Math.sin(time*16)*2,-f)}else img(4,a,b+7,63,55+8*Math.sin(time*12),-f,.13*Math.sin(time*10))});
+if(hp){dot(bossX,385,55,9,'#29152599');img(5,bossX,388,119,112+Math.sin(time*5)*3,x<bossX?1:-1)}
+for(let s of shots){dot(s.x,s.y,10,13,'#fbb94f');dot(s.x,s.y-6,12,6,'#593423');dot(s.x-4,s.y+3,2,4,'#fff0ad')}
+if(ground)dot(x,y,32,6,'#21132999');
+q.globalAlpha=inv>0&&Math.sin(time*35)>0?.45:1;
+let run=stage==='play'&&(keys.l||keys.r),beat=Math.sin(time*23);
+if(climbing)img(1,x+face*14,y-16,82,46,face,-1.28+beat*.06);
+else if(!ground)img(2,x,y,94,55,face,vy*.00034);
+else if(run)img(1,x,y-Math.max(0,beat)*6,83+beat*7,48-beat*4,face,beat*.045);
+else img(0,x,y+2,76,65+Math.sin(time*3)*1.5,face);
+q.globalAlpha=1;
+for(let p of sparks)dot(p.x,p.y,3,6,'#ffe692',p.v+time*7);
+q.restore();
+let shade=q.createLinearGradient(0,406,0,500);shade.addColorStop(0,'#06152900');shade.addColorStop(1,'#061529ea');q.fillStyle=shade;q.fillRect(0,406,1000,94);
+for(let i=0;i<48;i++){
+ let a=(i*137+time*13-cam*.57+2200)%1100,b=(i*97+Math.sin(time+i)*13)%500;
+ dot(a,b,2,2,'#fff5aebb');dot(a,b,5,5,'#ffdd6829')
+}
+for(let i=0;i<90;i++){let a=(i*93-cam*1.26+4400)%1100;dot(a,510+13*Math.sin(i*7),12,29+i%12,i%2?'#0c2831':'#10343a',Math.sin(i+time*.7))}
+if(stage==='intro'){img(0,745,371,191,163+Math.sin(time*3)*2)}if(stage==='play'){tag(18,77,'♥  '+lives);tag(104,114,'      '+picked.size+' / 12');apple(126,35);if(x>2550)tag(705,278,'Squirrel   '+('◆ '.repeat(hp))+'   Pounce!')}
+document.getElementById('status').textContent=checkpoint?'Orchard gate checkpoint':'Apple Tree Lane'
+}
+let last=0;function frame(t){let dt=Math.min(.05,(t-last)/1000);last=t;while(dt>.00001){let d=Math.min(dt,1/120);step(d);dt-=d}draw();requestAnimationFrame(frame)}
+Promise.all(art.map(i=>i.decode())).then(()=>requestAnimationFrame(frame))
 </script></html>
