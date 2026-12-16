@@ -299,8 +299,8 @@ try{records=JSON.parse(localStorage.echoArcadeV1||'{}')}catch{}
 function tone(n,d=.14,vol=.045,delay=0){if(!sound||!ac)return
 let o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+delay;o.type='sine';o.frequency.value=n;g.gain.setValueAtTime(vol,s);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(g);g.connect(ac.destination);o.start(s);o.stop(s+d)}
 function chord(...ns){ns.forEach((n,i)=>tone(n,.52,.068,i*.085))}
-let stage=group(S),hero=group(S),sceneObjects,plates,blocks,lasers,watch,bonus,exit,shield,room,level=0,job,tracks=[],tape=[],player,elapsed,mode='title',keys=new Set(),ruby=false,extra=false,started=false,action,trackNum=0,historyTime=0
-hero.add(root);S.fog=null;S.background=new Color(0x111522)
+let rubyTime=Infinity,coinTime=Infinity,stage=group(S),hero=group(S),sceneObjects,plates,blocks,lasers,watch,bonus,exit,shield,room,level=0,job,tracks=[],tape=[],player,elapsed,mode='title',keys=new Set(),ruby=false,extra=false,started=false,action,trackNum=0,historyTime=0
+hero.add(root);S.fog=null;S.background=new Color(0x111522);let glow=put(S,new PointLight(0xff3b55,5,3.6),6,1.85,-3)
 for(let o of [ghost,pad,plinth,crate,...spark])S.remove(o)
 Object.assign(key.shadow.camera,{left:-12,right:12,top:12,bottom:-12});key.shadow.camera.updateProjectionMatrix();key.position.set(4,12,6)
 const pool=Array.from({length:5},()=>{let w=group(S),m=ghost.clone(),parts=[];m.traverse(o=>parts.push(o));w.add(m);w.visible=false;return {w,parts}})
@@ -310,7 +310,7 @@ function build(){
  room=group(stage);let wall=job[7],cream=0xffe2a0,wood=0xb77859
  box(room,wall,0,-.39,0,16.6,.74,10.6)
  box(room,gold,0,-.14,0,16.66,.08,10.66)
- box(room,level%2?0x99604e:0xc9866b,0,-.03,0,16,.06,10)
+ box(room,level%2?0x99604e:0xb37d69,0,-.03,0,16,.06,10)
  for(let x=-7;x<=7;x+=2)box(room,0xde9972,x,.002,0,.016,.005,10)
  for(let z=-4;z<=4;z+=2)box(room,0xde9972,0,.002,z,16,.005,.016)
  box(room,wall,0,1.53,-5.22,16.6,3.12,.4)
@@ -379,11 +379,11 @@ const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),home={x:-6,z:3},goal={x:6,z:-3}
 let flash=0
 const ripple=hoop(S,aqua,-6,.08,3,1,.025)
 ripple.material.transparent=true
-function rewind(){flash=1;keys.clear();elapsed=0;started=false;action=null;ruby=extra=false;player={...home,dir:0,id:0,t:0};tape=[{...player,at:0}];mode='run';$('veil').hidden=true;$('hud').hidden=false
+function rewind(){rubyTime=coinTime=Infinity;flash=1;keys.clear();elapsed=0;started=false;action=null;ruby=extra=false;player={...home,dir:0,id:0,t:0};tape=[{...player,at:0}];mode='run';$('veil').hidden=true;$('hud').hidden=false
  $('mission').textContent=String(level+1).padStart(2,'0')+' / '+job[0]
  $('tracks').replaceChildren();tracks.forEach((rec,j)=>{let b=document.createElement('button');b.textContent='↺ '+rec.num+'  ×';b.title='Erase Echo '+rec.num+' and restart this loop';b.onclick=()=>{tracks.splice(j,1);rewind();tone(215)};$('tracks').append(b)})
  update(0)}
-function record(){if(mode!=='run'||elapsed<.15||action)return
+function record(){if(mode!=='run'||elapsed<.05||action)return
  if(tracks.length===5){menu('Full crew','Remove an Echo with its × button before saving another route.',[['Resume',resume]]);return}
  tracks.push({num:++trackNum,frames:tape});chord(880,660,440);rewind()}
 function at(rec,time){
@@ -430,8 +430,8 @@ function update(dt){
  for(let a of lasers)if(Math.abs(p.x-a.x)<.14&&Math.abs(p.z-a.z)<a.len/2+.04&&!(a.high?p.id===9&&p.t>.17&&p.t<.86:p.id===6&&p.t>.23&&p.t<.77))return fail(a.high?'Slide under violet beams with C. Start about two steps back.':'Jump over red beams with Space. Start about two steps back.')
  for(let a of watch){a.w.position.set(a.x,0,a.z+a.span*sin(elapsed*a.rate));if(dist(p,a.w.position)<1.07)return fail('Wait for the red patrol circle to pass. Echoes can cross it safely.')}
  shield.visible=count<plates.length&&!ruby
- if(!shield.visible&&!ruby&&dist(p,goal)<.9){ruby=true;chord(659,830,988)}
- if(!extra&&dist(p,bonus.position)<.7){extra=true;tone(1100)}
+ if(!shield.visible&&!ruby&&dist(p,goal)<.9){rubyTime=elapsed;ruby=true;chord(659,830,988)}
+ if(!extra&&dist(p,bonus.position)<.7){coinTime=elapsed;extra=true;tone(1100)}
  gem.visible=!ruby;bonus.visible=!extra;exit.material.emissive.set(ruby?0xff9400:0x492a08)
  if(ruby&&dist(p,home)<.94)return finish()
  if(elapsed>=30){action=null;return fail('The 30-second loop expired. Save this route or retry.',true)}
@@ -448,10 +448,10 @@ function finish(){let score=1+(extra?1:0)+(elapsed<=job[6]&&tracks.length<=plate
  records[level]={score:max(score,old.score||0),time:min(old.time||31,elapsed)}
  try{localStorage.echoArcadeV1=JSON.stringify(records)}catch{}
  chord(440,554,659,880,1108)
- menu(level===9?'The vault is yours':'Clean getaway','<strong>'+'★'.repeat(score)+'☆'.repeat(3-score)+'</strong> &nbsp; '+elapsed.toFixed(2)+'s · '+tracks.length+' Echoes<br>'+ (extra?'◆ Gold token collected':'◇ Find the gold token on your final run')+'<br>Speed star · '+job[6]+'s or less with at most '+plates.length+' Echoes.',[level<9?['Next heist',()=>brief(level+1)]:['Credits',credits],['Replay',()=>brief(level)],['Missions',list]])}
+ menu(level===9?'The vault is yours':'Clean getaway','<strong>'+'★'.repeat(score)+'☆'.repeat(3-score)+'</strong> &nbsp; '+elapsed.toFixed(2)+'s · '+tracks.length+' Echoes<br>'+ (extra?'◆ Gold token collected':'◇ Find the gold token on your final run')+'<br>Speed star · '+job[6]+'s or less with at most '+plates.length+' Echoes.',[level<9?['Next heist',()=>brief(level+1)]:['Credits',credits],['Watch replay',review],['Play again',()=>brief(level)],['Missions',list]])}
 function credits(){menu('All ten jobs complete','One thief. A crew made of stolen seconds. You recovered the Time Vault and returned the city’s missing minute.<br><br>Daft Arcade · Built with Three.js',[['Missions',list],['Title',title]])}
 function brief(n){level=n;job=jobs[n];tracks=[];trackNum=0;build();rewind()
- menu(job[0],'Leave an Echo on '+(plates.length===1?'the cyan pad':'each of the '+plates.length+' cyan pads')+'. Press <b>R</b> while standing on a pad to save your route. Your Echo repeats it and stays there. Once all pads glow green, grab the ruby and return to the gold ring.'+(lasers.length?'<br><br><strong>Red</strong> · Space to jump &nbsp; <b>Violet</b> · C to slide. Start about two steps back.':'')+(watch.length?'<br>Avoid the moving red circles.':'')+'<br><br>★ Escape &nbsp; ★ Bring the coin &nbsp; ★ Beat '+job[6]+'s using '+plates.length+' Echoes',[['Start heist',resume],['Controls',()=>help(()=>brief(n))],['Missions',list]])}
+ menu(job[0],'Leave an Echo on '+(plates.length===1?'the cyan pad':'each of the '+plates.length+' cyan pads')+'. Press <b>R</b> while standing on a pad to save your route. Your Echo repeats it and stays there. Once all pads glow green, grab the ruby and return to the gold ring.'+(lasers.length?'<br><br><strong>Red</strong> · Space to jump &nbsp; <b>Violet</b> · C to slide. Start about two steps back.':'')+(watch.length?'<br>Avoid the moving red circles.':'')+'<br><br>★ Escape &nbsp; ★ Bring the coin &nbsp; ★ Beat '+job[6]+'s using '+plates.length+(plates.length===1?' Echo':' Echoes'),[['Start heist',resume],['Controls',()=>help(()=>brief(n))],['Missions',list]])}
 function list(){menu('Choose a heist','Stars and fastest escapes are saved on this device.',[['Title',title]])
  let g=document.createElement('div');g.id='grid';$('card').insertBefore(g,$('card').lastChild)
  jobs.forEach(([name],i)=>{let b=document.createElement('button'),r=records[i];b.innerHTML='<small>'+String(i+1).padStart(2,'0')+'</small> '+name+'<br><strong>'+(r?'★'.repeat(r.score)+' '+r.time.toFixed(1)+'s':'—')+'</strong>';b.onclick=()=>brief(i);g.append(b)})}
@@ -479,9 +479,38 @@ function render(now){let dt=min(.06,(now-last)/1000);last=now;let dtReal=dt
  pool.forEach((e,i)=>{e.w.visible=i<tracks.length;if(e.w.visible)show(at(tracks[i],elapsed),e)})
  flash=max(0,flash-dtReal*2.2);ripple.visible=flash>0;ripple.scale.setScalar(1+(1-flash)*4);ripple.material.opacity=flash
  show(player)
- if(ruby){gem.visible=true;gem.position.set(player.x,2.26+root.position.y-.72,player.z);gem.scale.setScalar(.25)}
- else{gem.position.set(6,1.22+.075*sin(now*.003),-3);gem.scale.set(.48,.56,.48)}
- gem.rotation.y=now*.002;bonus.rotation.y=now*.003;shield.rotation.y=now*.001
+ drawRuby(player,ruby,now)
  R.render(S,C)}
  requestAnimationFrame(render)}
 title();requestAnimationFrame(render)
+function drawRuby(player,ruby,now){gem.visible=true;glow.intensity=ruby?0:5;
+ if(ruby){gem.visible=true;gem.position.set(player.x,2.26+root.position.y-.72,player.z);gem.scale.setScalar(.25)}
+ else{gem.position.set(6,1.22+.075*sin(now*.003),-3);gem.scale.set(.59,.57,.59)}
+ gem.rotation.y=now*.002;bonus.rotation.y=now*.003;shield.rotation.y=now*.001
+}
+function review(){
+ let endTime=elapsed,cur=0,roll=true
+ mode='review';$('veil').hidden=true;$('hud').hidden=true
+ let bar=document.createElement('div');bar.className='box row';bar.style.cssText='position:fixed;bottom:2%;left:5%;width:90%;justify-content:center'
+ bar.innerHTML='<small>REPLAY</small><button>Pause</button><input type=range min=0 max=1000 value=0 aria-label="Replay timeline" style="flex:1;min-width:85px;accent-color:#68efe9"><strong></strong><button>Done</button>'
+ document.body.append(bar)
+ let [toggle,done]=bar.querySelectorAll('button'),slider=bar.querySelector('input')
+ toggle.onclick=()=>{roll=!roll;toggle.textContent=roll?'Pause':'Play'}
+ slider.oninput=()=>{roll=false;toggle.textContent='Play';cur=endTime*slider.value/1000}
+ done.onclick=()=>{bar.remove();finish()}
+ let previous=performance.now()
+ function tick(now){
+ if(mode!=='review')return
+ if(roll)cur=(cur+min(.07,(now-previous)/1000))%endTime
+ previous=now;slider.value=1000*cur/endTime;bar.querySelector('strong').textContent=cur.toFixed(1)+'s'
+ let crew=tracks.map(r=>at(r,cur)),q=at({frames:tape},cur)
+ pool.forEach((e,i)=>{e.w.visible=!!crew[i];if(e.w.visible)show(crew[i],e)})
+ show(q);drawRuby(q,cur>=rubyTime,now);bonus.visible=cur<coinTime
+ let held=0
+ for(let a of plates){let on=[q,...crew].some(h=>dist(a,h)<.82&&![6,10].includes(h.id));a.lit.material.emissive.set(on?0x55bc37:0x02383d);a.lit.material.color.set(on?0xbaff91:0x157687);if(on)held++}
+ shield.visible=cur<rubyTime&&held<plates.length
+ for(let a of watch)a.w.position.z=a.z+a.span*sin(cur*a.rate)
+ R.render(S,C);requestAnimationFrame(tick)
+ }
+ requestAnimationFrame(tick)
+}
