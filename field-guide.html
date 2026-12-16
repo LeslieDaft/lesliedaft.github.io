@@ -4,6 +4,29 @@
 <link rel="stylesheet" href="guide.css"><style>body{background:#101315;margin:0}h2{scroll-margin-top:1rem}</style></head>
 <body><main class="info-page"><nav class="info-nav" aria-label="Arcade"><a href="./">All games</a><a href="tools/">Tools</a><a href="feedback.html">Feedback</a></nav>
 <h1>Player’s field guide</h1><p>Pick a question to try in the arcade. Each challenge has a decision to make and something you can watch for on your next run.</p>
+<style>.lab{background:#20282b;border:1px solid #465456;padding:18px;border-radius:16px}.lab select{max-width:100%;font:inherit;padding:6px}.lab input,.lab meter{width:100%;accent-color:#d5fa74}.lab output{display:block;font-weight:bold;color:#d5fa74}.info-page h2{line-height:1.25}</style>
+<h2 id="grip">Why does Isaac fall after several clean moves?</h2>
+<p>In <a href="chalk-circuit/">Chalk Circuit</a>, press Space to reach, then press again when the prompt changes to Plant foot. The trick is where you pause. Hanging from the new hold drains your grip. Once the shoe settles and the status reads Balanced, the same pause gives strength back.</p>
+<p>Try half a second hanging and one second resting. Warm Stone lets you finish with strength to spare. Switch to Thin Air and watch what happens to the same rhythm.</p>
+<div class="lab"><label>Route <select id="route"><option>V0 · Warm Stone</option><option>V1 · The Ramp</option><option>V2 · Sidepull Seam</option><option>V4 · Copper Traverse</option><option>V6 · Thin Air</option></select></label>
+<p><label>Time hanging after each catch <b id="ht"></b><input id="hang" type="range" min="0" max="2" step=".05" value=".5"></label>
+<label>Balanced rest between moves <b id="rt"></b><input id="rest" type="range" min="0" max="5" step=".1" value="1"></label></p>
+<meter id="left" min="0" max="100" aria-label="Remaining grip"></meter><output id="estimate" aria-live="polite"></output></div>
+<script>
+(()=>{const el=id=>document.getElementById(id);
+function run(){const i=el('route').selectedIndex,h=+el('hang').value,r=+el('rest').value,n=6+i,cost=5+i*1.25+h*(12+[4,6,8,11,15][i]*1.55);
+el('ht').textContent=h.toFixed(2)+' s';el('rt').textContent=r.toFixed(1)+' s';
+let grip=100,m=0;while(m<n){grip-=cost;if(grip<=0)break;m++;if(m<n)grip=Math.min(100,grip+r*(12-i))}
+el('left').value=Math.max(0,grip);el('estimate').textContent=(m===n?'Top reached with '+Math.ceil(grip)+'% grip.':'Fall on move '+(m+1)+' of '+n+'.')+' Rest '+(Math.ceil(cost/(12-i)*10)/10)+' s between moves to fully recharge.'}
+document.querySelector('.lab').oninput=run;run()})();
+</script>
+<p>This estimate uses the game’s grip rates with consistent timing. Thin Air costs 10 points just to reach, then 35.25 points per second hanging. Planting a quarter second sooner saves almost nine points. It takes over a second of balanced rest to earn those points back. In a real run, leave room for a late tap.</p>
+<h2 id="bell">Is the drain detour worth it?</h2>
+<p>In <a href="fencewalk/?v=luna">Fencewalk</a>, land squarely on a drain before pressing Down. If Milo runs straight past, stop moving and try again with both paws on the lid. In Bellwater Hollow, climb the stones toward the gold bell in the middle. Look for the double jump indicator before leaving.</p>
+<p>Save your second jump until Milo starts descending. That gives you time to correct a short landing. The bell also increases forward strike range from 82 to 115 game units. At the orchard gate, face Rook, press X and retreat while he flashes. Count three hits. For a harder rescue, try winning without the bell by bouncing on him as you come down.</p>
+<h2 id="echo">What should your first echo do?</h2>
+<p>In <a href="echo-vault/">Echo Vault</a>, work backward from the door. Find the plate that needs weight while you cross. Walk to it, stop on the tile and press R. The room rewinds, then your recording walks back to the plate. Watch where it ends before heading for the door.</p>
+<p>If a gate opens and shuts again, replay the route in your head. Did you step off the plate to check the door before recording? The echo repeats that last step too. Record a shorter walk that ends on the switch. Try clearing the room with one fewer recording.</p>
 <h2>Can the same formation beat the same defense twice?</h2>
 <p>In <a href="checkerboard-football/">Checkerboard Football</a>, save a named Adaptive AI profile and select Frozen. Start with a preset formation. Look at the spaces on either side of your tackles before choosing which way to run. A checker can travel in a straight or diagonal line, so a defender several squares away can still threaten a lane.</p>
 <p>Use Same formation on your next setup and try the other side. Track which defender first gets a clear path to the ball carrier. Freezing the profile keeps it from learning between attempts, so you can practice reading its positioning. Switch back to Keep training when you want the opponent to learn from the plays.</p>
