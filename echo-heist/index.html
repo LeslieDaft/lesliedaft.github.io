@@ -1,12 +1,145 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Echo Heist • Daft Arcade</title><meta name=description content="Pull off ten time-loop heists. Record your routes, coordinate your past selves and escape with the ruby. A free solo 3D puzzle game."><link rel=icon href=/daft-icon.png>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Echo Heist • Daft Arcade</title>
+<meta name="description" content="Steal the ruby with a crew of your past selves. Ten 3D heists with editable time loops, full replays and an expert challenge in each room.">
+<meta name="theme-color" content="#0c1420">
+<link rel="canonical" href="https://lesliedaft.github.io/echo-heist/">
+<link rel="icon" href="/daft-icon.png">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#10131e;color:#fff6df;font:15px system-ui;overflow:hidden;user-select:none;touch-action:none}canvas,#stage,#veil,#hud{position:fixed;inset:0;width:100%;height:100%}#hud{pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:14px}button,a{cursor:pointer;pointer-events:auto;color:inherit;background:#222738;border:1px solid #ffffff28;border-radius:12px;padding:11px 15px;font:700 14px system-ui;text-decoration:none;touch-action:manipulation}button:hover,a:hover,button:active{background:#405269}button:disabled{opacity:.4;cursor:default}.primary{background:#ffc552;color:#241724;border-color:#ffdd91}.primary:hover{background:#ffe3a2}.bar,.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.bar{justify-content:space-between}.box{background:#111522ee;border:1px solid #ffffff19;border-radius:15px;padding:10px 15px;box-shadow:0 8px 28px #05071130}small,b{color:#72f8f1}small{font:bold 11px system-ui;letter-spacing:2px;text-transform:uppercase}strong{color:#ffc552}#time{font:900 23px monospace}#meter{height:4px;background:#ffc552;margin-top:6px;border-radius:10px}#task{text-align:center;font-weight:700}#veil{display:grid;place-items:center;background:#070c18ac;backdrop-filter:blur(7px);padding:3vh 4vw}#card{width:min(610px,100%);max-height:93dvh;overflow:auto;touch-action:pan-y;border-radius:24px;padding:clamp(18px,4vw,36px);background:linear-gradient(135deg,#252b39,#111520);border:1px solid #ffffff26;box-shadow:0 22px 90px #0008}
-#card.title{width:min(950px,100%);background:linear-gradient(90deg,#080e1efc 0%,#111626dd 35%,#12132311 83%),url(cover.webp) center/cover;padding:clamp(25px,5vw,74px)}h1{font:italic 1000 clamp(55px,8vw,106px)/.83 Arial;letter-spacing:-.07em;margin:25px 0}h2{font:900 32px/1.05 system-ui;margin:13px 0}p{line-height:1.55;color:#dce2ed;max-width:43ch}#card.title p{max-width:32ch;text-shadow:0 1px 3px black}#card .row{margin-top:17px}#grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}#grid button{text-align:left}#touch{display:none}#veil[hidden],#hud[hidden]{display:none}#tracks button{color:#68efe9;padding:7px}#tracks{margin-top:6px}#hint{font-size:12px}.pad{display:grid;grid-template-columns:repeat(3,44px);gap:3px}.pad button{padding:11px 0;touch-action:none}.pad button:first-child{grid-column:2}.pad button:nth-child(2){grid-column:1}.pad button:last-child{grid-column:2}#touch button{background:#182130db;touch-action:none}#touch .primary{background:#ffcd68}
-@media(pointer:coarse),(max-width:750px){#touch{display:flex;justify-content:space-between;align-items:end}#hint,#keyboard{display:none}#hud{padding:6px}.box,button{padding:6px 8px;font-size:12px}#time{font-size:16px}#task{order:3;width:100%}#touch .row{max-width:165px;justify-content:end}#touch button{height:40px;min-width:42px}.pad{grid-template-columns:repeat(3,42px)}#card.title{background-position:58% center}}
-@media(max-height:520px){#task{order:0;width:auto;max-width:45%}#card.title{padding:20px}h1{font-size:52px;margin:12px 0}#touch{position:absolute;bottom:5px;left:5px;right:5px}#tracks{justify-content:center;margin-bottom:4px}#card p{margin:8px 0}.pad button{height:31px!important}}
-</style>
-<div id=stage></div><div id=hud hidden><div><div class=bar><div class=box><small id=mission></small><div id=time></div><div id=meter></div></div><div id=task class=box></div><div class=row><button id=sound>Sound</button><button id=pause>Ⅱ</button></div></div><div class=row id=tracks></div></div>
-<div class=bar id=keyboard><div class=box id=hint>WASD / Arrows · Space jump · C slide · Shift roll · V vault</div><div class=row><button id=retry>Retry · T</button><button class=primary id=bank>Save Echo · R</button></div></div>
-<div id=touch><div class=pad><button data-k=w>▲</button><button data-k=a>◀</button><button data-k=s>▼</button><button data-k=d>▶</button></div><div class=row><button data-k=shift>Roll</button><button data-k=v>Vault</button><button data-k=c>Slide</button><button data-k=" ">Jump</button><button data-k=r class=primary>Save Echo</button></div></div></div>
-<div id=veil><div id=card><h2>Echo Heist</h2><p>Loading the gallery… If this stays here, enable WebGL 2 and refresh.</p><a href="/">Arcade</a></div></div><span hidden id=size></span>
-<script type=module src="main.mjs?v=2"></script></html>
+:root{--bg:#0b1320;--glass:#101c29f7;--stroke:#98bfd92e;--cyan:#72ece2;--gold:#ffd178;--dim:#b0c0cc;--paper:#fff5df;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--paper);font:15px/1.46 "Segoe UI",system-ui,sans-serif;overflow:hidden;user-select:none;touch-action:none}
+button,a,input{font:inherit;touch-action:manipulation;cursor:pointer;pointer-events:auto}
+a,button{color:inherit;background:#223244;border:1px solid var(--stroke);border-radius:10px;padding:11px 16px;font-weight:650;text-decoration:none;line-height:1.25;font-size:14px;transition:background .14s,border-color .15s,transform .16s}
+a:hover,button:hover{background:#314659;border-color:#9cc3d56b}
+button:disabled{opacity:.46;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+button:active{transform:scale(.96)}
+.primary{background:linear-gradient(#ffdc92,#ffbd52);border-color:#ffdf9e;color:#241b15;box-shadow:inset 0 -2px 0 #b36e2f4d,0 3px 18px #ffbb4d17}
+.primary:hover{background:#ffe3a9}
+#stage,#veil,#hud,#shade,#plan{position:fixed;inset:0}
+canvas{display:block;width:100%;height:100%}
+#shade{pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 49%,#08122124 80%,#04091499);box-shadow:inset 0 0 80px #070d1877}
+#hud,#plan{pointer-events:none;padding:max(13px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));display:flex;flex-direction:column;justify-content:space-between}
+#veil{display:grid;place-items:center;background:linear-gradient(#101d2ba8,#07111ede);backdrop-filter:blur(8px);padding:3vh 4vw}
+[hidden]{display:none!important}
+small,.kicker{font-size:11px;font-weight:750;letter-spacing:.17em;color:var(--cyan);text-transform:uppercase}
+b{color:var(--cyan);font-weight:650}strong{color:var(--gold)}
+h1,h2,h3,p{margin:0}
+h2{font-size:clamp(26px,4.5vw,40px);letter-spacing:-.042em;line-height:1.12;margin:9px 0 17px}
+p{color:#d2dfe6;line-height:1.58}
+p+p{margin-top:10px}
+#card{overflow:auto;touch-action:pan-y;max-height:94dvh;padding:clamp(20px,3vw,36px);width:min(560px,100%);background:linear-gradient(130deg,#1b2d40,#101b28 75%);border:1px solid #8ca8b64a;border-radius:21px;box-shadow:0 28px 90px #0206119c;animation:open .24s ease-out}
+@keyframes open{from{opacity:.2;transform:translateY(6px)}}
+.row,.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bar{justify-content:space-between}
+.actions{margin-top:23px}
+#veil.lobby{background:linear-gradient(90deg,#050f1dfc 0%,#081325e6 19%,#07142549 55%,#1019260d),linear-gradient(0deg,#051223c9,transparent 35%),url(cover.webp) center 55%/cover;place-items:center start;padding:4vh 7vw}
+#veil.lobby:before{content:"";position:absolute;inset:18px;border:1px solid #ffdb953b;pointer-events:none}
+#card.title{background:none;box-shadow:none;border:none;width:min(530px,100%);padding:24px 4px;position:relative;border-radius:0}
+.title h1{font:900 clamp(72px,min(10.8vw,16vh),154px)/.82 Georgia,serif;letter-spacing:-.082em;margin:3.5vh 0;text-shadow:0 5px 32px #0004}
+h1 span{display:block;color:var(--gold)}
+.title p{max-width:30ch;font-size:clamp(16px,1.45vw,21px);color:#fffcf6;text-shadow:0 1px 6px #050e18}
+.title .actions{margin:4vh 0 12px;gap:9px;max-width:370px}
+.title .actions button{padding:14px 23px;font-size:15px}
+.title .primary{min-width:176px}
+.title small{display:flex;gap:12px;align-items:center;color:var(--gold)}
+.emblem{width:37px;fill:none;stroke:currentColor;stroke-width:1.6}
+.subtle{color:#dae7eb;background:#0c17266b;border-color:#bbd5e536}
+.title .subtle{font-size:13px;padding:10px 14px}
+#grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#grid button{position:relative;text-align:left;padding:11px 14px;background:linear-gradient(105deg,var(--tint),#13212d);min-height:80px}
+#grid button:hover{border-color:var(--gold)}
+#grid span{display:block;margin:3px 0;font-size:16px}
+#grid em{font-size:12px;color:var(--dim);font-style:normal}
+#card.atlas{width:min(690px,100%)}
+.strip{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-top:1px solid var(--stroke);padding-top:16px;margin-top:17px;color:#d5e1e8;font-size:13px}
+.strip span{white-space:nowrap}
+.score{font-size:36px;color:var(--gold);letter-spacing:.05em;line-height:1.1;margin:8px 0 16px}
+.score i{color:#556777;font-style:normal}
+.kv{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--stroke);padding:10px 0}
+.kv span{color:var(--dim)}
+.box{padding:10px 15px;background:var(--glass);box-shadow:0 7px 21px #05091642;border:1px solid var(--stroke);border-radius:13px}
+.top{display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:8px}
+.top .row{justify-self:end}
+#clock{justify-self:start;display:flex;align-items:center;gap:13px}
+#mission{font-size:11px;color:#cde0ea;letter-spacing:.1em}
+#time{font:bold 23px/1.1 ui-monospace,monospace;min-width:4.4ch}
+#meter{height:4px;background:var(--cyan);border-radius:5px}
+#rail{margin-top:5px;background:#324557;border-radius:5px}
+.urgent #time{color:#ff967b}.urgent #meter{background:#ff8666}
+#task{justify-self:center;text-align:center;font-weight:700;line-height:1.35}
+#task b{display:block;font-size:11px;letter-spacing:.14em;margin-bottom:2px;text-transform:uppercase}
+#task.ready{border-color:#70e5bf;color:#b5ffeb}
+#tip{align-self:center;position:absolute;top:20%;left:50%;transform:translateX(-50%);font-weight:650;color:var(--gold);text-align:center}
+#hint{color:#cddeea;font-size:13px;display:flex;gap:13px;align-items:center}
+kbd{font:bold 12px system-ui;color:#ffefcd;padding:3px 6px;background:#344051;border:1px solid #8395aa50;border-bottom-width:2px;border-radius:5px;display:inline-block;margin-right:3px}
+.primary kbd{color:#593619;background:#fff1bf77;border-color:#70460d49}
+#touch{display:none}
+#hud button,#plan button{box-shadow:0 3px 14px #07112044}
+#team{color:var(--cyan)}
+#plan{background:linear-gradient(#05091433,transparent 40%,#08101d33)}
+#plan .box{pointer-events:auto}
+#tracks{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+#tracks button{font-size:13px;padding:8px 11px}
+#tracks .selected{border-color:var(--cyan);color:var(--cyan);background:#15434d}
+#edit{align-self:center;width:min(760px,98%);text-align:center}
+#edit .row{justify-content:center}
+#edit input{min-width:75px;flex:1;accent-color:var(--cyan);touch-action:none}
+#edit .row+#tracks,#edit #tracks+.row{margin-top:7px}
+#edit .row{font-size:13px}
+#preview{color:var(--gold);font-variant-numeric:tabular-nums}
+#replay{position:fixed;inset:auto 5vw 3vh;justify-content:center}
+#replay input{accent-color:var(--cyan);flex:1;min-width:75px}
+@media(max-width:960px){
+#hint{gap:6px;font-size:12px;padding:9px}#clock{gap:7px}#mission{font-size:10px}
+.top .row{gap:4px}#hud button{padding:10px 11px}
+}
+@media(pointer:coarse),(max-width:750px){
+#touch{display:flex;justify-content:space-between;align-items:end}
+#keyboard{display:none}
+#hud,#plan{padding:9px}
+#hud button,#plan button{font-size:12px;padding:9px}
+#touch .row{max-width:190px;justify-content:end;gap:6px}
+#touch button{min-height:43px;min-width:50px;touch-action:none}
+#touch .primary{min-width:114px}
+#stick{pointer-events:auto;width:125px;height:125px;position:relative;touch-action:none;background:radial-gradient(#52689066,#132437be);border:1px solid #d0effb70;border-radius:50%;box-shadow:0 0 0 5px #101f2a63}
+#stick:after{content:"";position:absolute;inset:19px;border:1px dashed #fff6;border-radius:50%}
+#knob{position:absolute;left:calc(50% - 22px);top:calc(50% - 22px);width:44px;height:44px;border-radius:50%;background:#cde4eb;box-shadow:0 6px 14px #0611245e,inset 0 -5px 0 #95b2bc}
+#time{font-size:18px}#task{font-size:13px}.box{padding:8px 10px}
+}
+@media(max-width:690px){
+#veil.lobby{background-position:61% center}#veil.lobby:before{inset:9px}
+.top{grid-template-columns:auto 1fr}.top .row{grid-column:2;grid-row:1}#task{grid-row:2;grid-column:1/-1;width:100%;margin-top:3px}
+#mission{display:block;max-width:106px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#grid button{padding:10px}#grid span{font-size:14px}.actions button{font-size:13px;padding:11px}
+#card{padding:18px}#card.title{padding:18px 4px}#card.title .actions button{padding:12px 15px}
+}
+@media(max-height:520px){
+#card.title h1{font-size:56px;margin:12px 0}#card.title .actions{margin:14px 0 5px}#card.title .actions button{padding:9px 12px}
+#card.title small{font-size:10px}.title .emblem{width:25px}
+#hud .box{padding:6px 8px}#task b{display:inline;margin-right:6px}
+#stick{width:100px;height:100px}#touch .row{max-width:130px}#touch button{min-height:34px;padding:7px;min-width:54px}
+#plan #edit{position:absolute;left:8px;bottom:6px;max-width:215px}#edit #tracks button{padding:5px}
+#hint{display:none}#keyboard{justify-content:end}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head>
+<body>
+<div id="stage"></div><div id="shade"></div>
+<div id="hud" hidden>
+<div class="top">
+<div class="box" id="clock"><div id="time">30.0</div><div><small id="mission"></small><div id="rail"><div id="meter"></div></div></div></div>
+<div id="task" class="box"></div>
+<div class="row"><button id="team" title="Plan routes (Q)">Crew 0</button><button id="sound">Sound</button><button id="pause" aria-label="Pause">Ⅱ</button></div>
+</div>
+<div id="tip" class="box" hidden></div>
+<div class="bar" id="keyboard"><div class="box" id="hint"><span><kbd>WASD</kbd> Move</span><span><kbd>Space</kbd> Jump</span><span><kbd>C</kbd> Slide</span><span><kbd>Shift</kbd> Roll</span><span><kbd>V</kbd> Vault</span></div><div class="row"><button id="retry"><kbd>T</kbd> Retry</button><button class="primary" id="bank"><kbd>R</kbd> Save Echo</button></div></div>
+<div id="touch"><div id="stick" aria-label="Move"><div id="knob"></div></div><div class="row"><button data-k="shift">Roll</button><button data-k="v">Vault</button><button data-k="c">Slide</button><button data-k=" ">Jump</button><button data-k="r" class="primary">Save Echo</button></div></div>
+</div>
+<div id="plan" hidden><div class="bar"><div class="box"><small>Route planner</small></div><button id="leave">Resume</button></div><div class="box" id="edit"><div class="row"><span id="preview">0.0s</span><input aria-label="Preview time" type="range" id="seek" min="0" max="30" step=".05" value="0"><button id="apply" class="primary">Run from start</button></div><div id="tracks"></div><div id="adjust" class="row"><label for="delay">Delay</label><input id="delay" type="range" min="0" max="25" step=".1" value="0"><strong id="delayval"></strong><button id="erase">Erase</button></div></div></div>
+<div id="veil"><div id="card"><h2>Echo Heist</h2><p>Loading the gallery… If the game doesn’t start, check that WebGL 2 is enabled.</p><div class="actions row"><a href="/">Arcade</a></div></div></div><span hidden id="size"></span>
+<script type="module" src="main.mjs?v=3"></script></body></html>
