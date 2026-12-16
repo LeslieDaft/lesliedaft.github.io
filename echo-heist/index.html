@@ -126,6 +126,7 @@ kbd{font:bold 12px system-ui;color:#ffefcd;padding:3px 6px;background:#344051;bo
 #plan #edit{position:absolute;left:8px;bottom:6px;max-width:215px}#edit #tracks button{padding:5px}
 #hint{display:none}#keyboard{justify-content:end}
 }
+@media(max-width:420px){#clock{gap:5px;padding:7px}#mission{max-width:82px}#hud .top button{padding:8px 6px}#time{font-size:16px}#stick{width:104px;height:104px}#touch .row{max-width:146px}#touch button{min-width:54px}#touch .primary{min-width:117px}#card.title .actions{gap:6px}#card.title .primary{min-width:133px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head>
 <body>
@@ -142,4 +143,4 @@ kbd{font:bold 12px system-ui;color:#ffefcd;padding:3px 6px;background:#344051;bo
 </div>
 <div id="plan" hidden><div class="bar"><div class="box"><small>Route planner</small></div><button id="leave">Resume</button></div><div class="box" id="edit"><div class="row"><span id="preview">0.0s</span><input aria-label="Preview time" type="range" id="seek" min="0" max="30" step=".05" value="0"><button id="apply" class="primary">Run from start</button></div><div id="tracks"></div><div id="adjust" class="row"><label for="delay">Delay</label><input id="delay" type="range" min="0" max="25" step=".1" value="0"><strong id="delayval"></strong><button id="erase">Erase</button></div></div></div>
 <div id="veil"><div id="card"><h2>Echo Heist</h2><p>Loading the gallery… If the game doesn’t start, check that WebGL 2 is enabled.</p><div class="actions row"><a href="/">Arcade</a></div></div></div><span hidden id="size"></span>
-<script type="module" src="main.mjs?v=3"></script></body></html>
+<script type="module" src="main.mjs?v=4"></script></body></html>

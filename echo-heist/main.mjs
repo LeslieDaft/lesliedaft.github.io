@@ -469,7 +469,7 @@ function build(){
   room.traverse(o=>{
    if(!o.isMesh||o===gem)return
    o.material.map?.dispose();o.material.dispose()
-   if(![sphere,cube,drum].includes(o.geometry))o.geometry.dispose()
+   if(![sphere,cube,drum,gem.geometry].includes(o.geometry))o.geometry.dispose()
    if(o.isInstancedMesh)o.dispose()
   })
  }
@@ -698,7 +698,11 @@ function build(){
   let stand=group(fixed,x,0,z),len=max(w,d)
   if(d>w)stand.rotation.y=pi/2
   box(stand,coal,0,.37,0,len,.74,1)
-  for(let y of [.09,.19,.71,1.182])box(stand,brass,0,y,0,len+.015,.046,1.01)
+  for(let s of [-1,1]){
+   box(stand,brass,0,1.182,.483*s,len+.015,.046,.044)
+   box(stand,brass,(len-.026)*.5*s,1.182,0,.044,.046,.938)
+  }
+  for(let y of [.09,.19,.71])box(stand,brass,0,y,0,len+.015,.046,1.01)
   box(stand,0x842943,0,.759,0,len-.09,.055,.94)
   for(let s of [-1,1])for(let r of [-1,1])box(stand,brass,(len-.05)*s/2,.69,.471*r,.048,.98,.046)
   for(let j=0;j<Math.floor(len);j++){
@@ -708,7 +712,20 @@ function build(){
    disc(stand,0x502335,u,.82,0,.313,.063)
    shape(stand,gem.geometry,[0x38bee9,0xfde9a4,0x9a74ed][j%3],u,.988,0,.23,.168,.23)
   }
-  let glass=box(room,0xe2feff,x,.984,z,w,.435,d);glass.material.transparent=true;glass.material.opacity=.18;glass.castShadow=false;glass.material.roughness=.15
+  for(let j=0;j<Math.floor(len);j++){
+   let u=-len/2+j+.5
+   for(let k=0;k<5;k++){
+    let a=k*pi/5+.47
+    ball(stand,0xffefcf,u+.26*cos(a),.869,.25*sin(a),.034,.038,.034)
+   }
+  }
+  let pane=group(room,x,0,z)
+  if(d>w)pane.rotation.y=pi/2
+  for(let j of [0,1]){
+   let stripe=box(pane,0xfff9e9,len/2-.33-j*.13,1.205,0,j?.024:.076,.002,.82)
+   stripe.rotation.y=.43;stripe.material.transparent=true;stripe.material.opacity=.48;stripe.castShadow=false
+  }
+  let glass=box(room,0xe2feff,x,.984,z,w,.435,d);glass.material.transparent=true;glass.material.opacity=.125;glass.material.depthWrite=false;glass.castShadow=false;glass.material.roughness=.15
  }
  // Repeated architectural parts share a single draw per geometry and surface.
  fixed.updateMatrixWorld(true)
@@ -774,7 +791,7 @@ function build(){
   wheel.rotation.z=level===9?-time*.56:shield.visible?0:.785
   for(let a of plates)a.rim.material.emissive.set(a.on?0x56ff48:0x38e5ff).multiplyScalar(.68+.26*sin(time*4))
   for(let b of watch){b.bot.position.y=.094*sin(time*5+b.x);b.bot.rotation.z=.093*sin(time*3+b.x)}
-  for(let m of moving)m.offset.x=(time*.145)%.47
+  for(let m of moving)m.offset.x=.235-.235*cos(time*.95)
   water.forEach((o,j)=>o.position.x=((j*23.3+time*(sea?.8:8))%30)-15)
   bonus.position.y=.67+.071*sin(time*3)
  }
@@ -815,7 +832,7 @@ function record(){
  if(tracks.length===5){tip('Open Crew to remove an Echo');return}
  let held=plates.findIndex(a=>dist(a,player)<.82)
  tracks.push({num:++trackNum,frames:tape,delay:0});rewind();fx('echo')
- if(held<0)tip('Route saved away from a pad. Edit it in Crew.')
+ if(held<0)tip('Saved off the pad. Open Crew to erase.')
  else if(master)tip('Echo saved · Holds for 4 seconds')
 }
 function span(rec){return rec.frames[rec.frames.length-1].at}
@@ -875,7 +892,7 @@ function update(dt){
  if(action&&p.t>=1)action=null
  if(elapsed>prev)tape.push({...p,at:elapsed})
  let echoes=tracks.map(r=>at(r,elapsed)),count=paintPads([p,...echoes],true)
- let standing=plates.some(a=>activePad(a,p))
+ let standing=plates.some(a=>activePad(a,p)&&!echoes.some(q=>activePad(a,q)))
  for(let a of lasers)if(Math.abs(p.x-a.x)<.14&&Math.abs(p.z-a.z)<a.len/2+.04&&!(a.high?p.id===9&&p.t>.17&&p.t<.86:p.id===6&&p.t>.23&&p.t<.77))return fail(a.high?'Slide under violet beams. Start the slide about two steps before the beam.':'Jump over red beams. Start about two steps before the beam.')
  for(let a of watch){a.w.position.set(a.x,0,a.z+a.span*sin(elapsed*a.rate));if(dist(p,a.w.position)<1.07)return fail('Wait for the red patrol circle to pass. Preview its movement in Crew.')}
  if(shield.visible&&count===plates.length&&!ruby)fx('unlock')
@@ -888,8 +905,8 @@ function update(dt){
  if(started)musicTick(elapsed,dt)
  if(elapsed>25&&Math.floor(prev)!==Math.floor(elapsed))fx('tick')
  if(tipTimer>0&&(tipTimer-=dt)<=0)$('tip').hidden=true
- let line=ruby?'Return to the gold ring':standing?'Save an Echo on this pad':!shield.visible?'Take the ruby':!started&&tracks.length>=plates.length?'Go for the ruby':!tracks.length?'Move to a cyan pad':master&&tracks.some((r,j)=>echoes[j].dormant&&elapsed>span(r)+r.delay+4)?'Echo faded · Adjust delays in Crew':'Cover the remaining pads'
- let state='<b>'+(master?'MIDNIGHT · ':'')+count+' / '+plates.length+' pads'+(extra?' · ◆ Gold':'')+'</b>'+line
+ let line=ruby?'Return to the gold ring':standing?touchMode()?'Tap Save Echo':'Press R to save this Echo':!shield.visible?'Take the ruby':!started&&tracks.length>=plates.length?'Go for the ruby':!tracks.length?'Move to a cyan pad':master&&tracks.some((r,j)=>echoes[j].dormant&&elapsed>span(r)+r.delay+4)?'Echo faded · Adjust delays in Crew':'Cover the remaining pads'
+ let state='<b>'+(master?'MIDNIGHT · ':'')+count+' / '+plates.length+(plates.length===1?' pad':' pads')+(extra?' · ◆ Gold':'')+'</b>'+line
  if(state!==lastState){lastState=state;$('task').innerHTML=state;$('task').className='box'+(ruby||standing||!shield.visible?' ready':'')}
  let label=(30-elapsed).toFixed(1)
  if($('time').textContent!==label){$('time').textContent=label;$('meter').style.width=(100-elapsed*100/30)+'%';$('clock').className=elapsed<25?'box':'box urgent'}
@@ -1035,7 +1052,8 @@ function soundLabel(){$('sound').textContent=sound?'Sound':'Muted';$('sound').ti
 $('sound').onclick=()=>{sound=!sound;if(!sound)audioStop();else{enableAudio();fx('click')}soundLabel();try{localStorage.echoMute=sound?'0':'1'}catch{}}
 soundLabel()
 function resize(){
- let a=innerWidth/innerHeight,h=max(innerHeight<530?7.45:6.86,(touchMode()&&innerHeight<530?11.2:9.35)/a)
+ let a=innerWidth/innerHeight,compact=touchMode()&&innerHeight<530
+ let h=max(compact?7.6:innerHeight<630?7.25:6.86,(compact?max(11.2,8.55*innerWidth/max(320,innerWidth-256)):9.35)/a)
  Object.assign(C,{left:-h*a,right:h*a,top:h,bottom:-h})
  C.position.set(0,18,16);C.lookAt(0,.57,0);C.updateProjectionMatrix()
  R.setPixelRatio(min(devicePixelRatio,1.75,Math.sqrt(2550000/(innerWidth*innerHeight))));R.setSize(innerWidth,innerHeight)
@@ -1165,6 +1183,7 @@ function display(when,now,replaying=false){
  let q=planning?{...home,id:0,dir:0,t:0,facing:0,distance:0}:replaying?at({frames:tape},when):player
  pool.forEach((e,i)=>{e.w.visible=!!crew[i]&&!crew[i].dormant;if(e.w.visible)show(crew[i],e)})
  show(q);hero.visible=!planning
+ if(planning)pool.forEach((e,i)=>{e.w.visible=!!crew[i]&&!crew[i].dormant})
  let has=!planning&&(replaying?when>=rubyTime:ruby)
  if(planning||replaying){
  let held=paintPads(planning?crew:[q,...crew],false)
@@ -1178,9 +1197,23 @@ function display(when,now,replaying=false){
  animateRoom(when)
  R.render(S,C)
 }
-let last=0
+let last=0,renderBudget=0,perfSamples=0,scaled=false
+function tune(now){
+ if(scaled||mode!=='run'||!started||!last)return
+ let ms=now-last
+ if(ms<=0||ms>250)return
+ renderBudget+=ms;perfSamples++
+ if(perfSamples>=32){
+  if(renderBudget/perfSamples>37){
+   scaled=true
+   R.setPixelRatio(min(1,Math.sqrt(995000/(innerWidth*innerHeight))))
+   R.setSize(innerWidth,innerHeight)
+  }
+  perfSamples=renderBudget=0
+ }
+}
 function render(now){
- let dt=min(.10,(now-last)/1000);last=now
+ tune(now);let dt=min(.10,(now-last)/1000);last=now
  if(mode==='run'){
  flash=max(0,flash-dt*2.2)
  while(dt>0&&mode==='run'){let step=min(.016,dt);update(step);dt-=step}
