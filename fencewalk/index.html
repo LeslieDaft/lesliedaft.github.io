@@ -1,39 +1,47 @@
 <!doctype html><html lang="en"><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Fencewalk · The Orchard Gate</title><style>
 *{box-sizing:border-box}body{margin:0;background:#142721;color:#fff1d0;font:16px system-ui;min-height:100svh;display:grid;place-content:center}main{width:min(100vw,1200px)}header,footer,nav{display:flex;align-items:center;justify-content:space-between;padding:8px 2%;gap:8px}h1{font:italic bold clamp(24px,4vw,46px) Georgia;margin:0}header span{letter-spacing:.13em;text-transform:uppercase;font-size:12px}canvas{width:100%;display:block;background:#5e7051}button{background:#f4dbac;color:#25372d;border:1;border-radius:6px;padding:12px 18px;font-weight:bold;touch-action:none;user-select:none}nav{justify-content:flex-start}nav button:last-child{margin-left:auto}footer{font-size:13px}section{position:relative}#panel{position:absolute;left:5%;top:10%;max-width:89%;background:#192e26ee;padding:clamp(12px,2vw,28px);border-left:4px solid #e4b875}h2{font:italic bold clamp(21px,4vw,46px) Georgia;margin:0}p{margin:8px 0 14px}@media(max-height:520px){main{width:min(100vw,152vh)}header,footer{display:none}nav{padding:3px}button{padding:6px 14px}}
-body{background:radial-gradient(ellipse at top,#233e43,#0b171f 85%);color:#ffefcf}main{width:min(96vw,146vh,1600px)}header,footer{padding:1% 0}h1{color:#ffda8e}section{overflow:hidden;border-radius:16px;box-shadow:0 12px 42px #0006;isolation:isolate}button{cursor:pointer;background:#ffcf77;border-radius:99px;font:700 clamp(11px,1.2vw,17px) system-ui;padding:.7em 1.6em;box-shadow:inset 0 -3px #80380940}button:active{transform:translateY(2px)}#panel{left:0;top:0;width:54%;height:100%;padding:0 0 0 5%;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;background:linear-gradient(90deg,#091928fc,#112333ce 61%,transparent);border:0;pointer-events:none}#panel[hidden]{display:none}#panel button{pointer-events:auto}#panel:before{content:'01   /   APPLE TREE LANE';font:bold clamp(8px,1vw,16px) system-ui;letter-spacing:.2em;color:#ffd68e}h2{font-size:clamp(20px,min(5vw,7vh),80px);line-height:.97;max-width:7em;margin:.2em 0}p{font:500 clamp(10px,min(1.25vw,2vh),21px)/1.5 system-ui;max-width:73%;margin:0 0 1.3em}nav{padding:8px 0}nav button{min-width:15vw}#pause{min-width:0;margin-right:auto;margin-left:0}nav button:last-child{order:2;margin-left:auto}#pause{margin:auto}@media(pointer:fine){nav button[data-k]{display:none}nav{float:right}}@media(max-width:650px){main{width:100vw}footer,header span{display:none}#panel{width:75%}p{line-height:1.1;margin-bottom:5px}section{border-radius:0}nav button{min-width:22vw}}@media(max-height:520px){main{width:min(100vw,165svh)}nav{padding:2px}button{padding:.5em 1.2em}}</style><main><header><h1>Fencewalk</h1><span>The orchard gate</span></header><section><canvas id=c width=2000 height=1000 aria-label="Backyard platform game"></canvas><div id=panel><h2 id=title>The orchard gate</h2><p id=msg>Hold toward walls to climb. Jump on mice and crows. Land three pounces on the squirrel.</p><button id=start>Enter the garden →</button></div></section><nav><button id=pause style="order:0">Pause</button><button data-k=l aria-label="Move left">◀</button><button data-k=r aria-label="Move right">▶</button><button data-k=j>Jump ↑</button></nav><footer><span>← → or A D to move · Space to jump</span><span id=status></span></footer></main><script>
-const ctx=c.getContext('2d'), art=["valley.webp","atlas.webp"].map(src=>Object.assign(new Image(),{src})), keys={};
+body{background:radial-gradient(ellipse at top,#233e43,#0b171f 85%);color:#ffefcf}main{width:min(96vw,146vh,1600px)}header,footer{padding:1% 0}h1{color:#ffda8e}section{overflow:hidden;border-radius:16px;box-shadow:0 12px 42px #0006;isolation:isolate}button{cursor:pointer;background:#ffcf77;border-radius:99px;font:700 clamp(11px,1.2vw,17px) system-ui;padding:.7em 1.6em;box-shadow:inset 0 -3px #80380940}button:active{transform:translateY(2px)}#panel{left:0;top:0;width:54%;height:100%;padding:0 0 0 5%;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;background:linear-gradient(90deg,#091928fc,#112333ce 61%,transparent);border:0;pointer-events:none}#panel[hidden]{display:none}#panel button{pointer-events:auto}#panel:before{content:'01   /   APPLE TREE LANE';font:bold clamp(8px,1vw,16px) system-ui;letter-spacing:.2em;color:#ffd68e}h2{font-size:clamp(20px,min(5vw,7vh),80px);line-height:.97;max-width:7em;margin:.2em 0}p{font:500 clamp(10px,min(1.25vw,2vh),21px)/1.5 system-ui;max-width:73%;margin:0 0 1.3em}nav{padding:8px 0}nav button{min-width:15vw}#pause{min-width:0;margin-right:auto;margin-left:0}nav button:last-child{order:2;margin-left:auto}#pause{margin:auto}@media(pointer:fine){nav button[data-k]{display:none}nav{float:right}}@media(max-width:650px){main{width:100vw}footer,header span{display:none}#panel{width:75%}p{line-height:1.1;margin-bottom:5px}section{border-radius:0}nav button{min-width:22vw}}@media(max-height:520px){main{width:min(100vw,165svh)}nav{padding:2px}button{padding:.5em 1.2em}}nav button{min-width:0;flex:1;padding:.8em .3em}nav{gap:4px}#pause{flex:0 0 65px}#panel{width:62%}#panel p{max-width:74%}@media(max-width:600px){#panel{width:77%}#panel p{max-width:80%}#pause{flex-basis:45px}}@media(pointer:fine){#pause{padding:8px 16px}}</style><main><header><h1>Fencewalk</h1><span>The orchard gate</span></header><section><canvas id=c width=2000 height=1000 aria-label="Backyard platform game"></canvas><div id=panel><h2 id=title>Find Luna</h2><p id=msg>At dusk, Rook, the alley cat, snatched Milo’s sweetheart Luna and locked her behind the orchard gate. She slipped her bell into the drains. “Follow the chime, Milo!”</p><button id=start>Start the rescue →</button></div></section><nav><button id=pause style="order:0">Pause</button><button data-k=l aria-label="Move left">◀</button><button data-k=r aria-label="Move right">▶</button><button data-k=a>Strike</button><button data-k=u>Pipe ↓</button><button data-k=j>Jump ↑</button></nav><footer><span>← → Move & climb · Space Jump · X Paw strike · ↓ Enter pipe</span><span id=status></span></footer></main><script>
+const ctx=c.getContext('2d'), art=["valley.webp","atlas.webp","rig.webp","cave.webp","story.webp","duo.webp"].map(src=>Object.assign(new Image(),{src})), keys={};
 const fence=[[0,460,395],[520,240,365],[830,260,330],[1150,340,375],[1560,220,340],[1850,300,305],[2210,300,365],[2570,900,385]];
 let x,y,vy,face,ground,cam,lives,hp,time=0,stage='intro',checkpoint,inv,bossX,shots,nextShot,grace,buffer;
 const walls=[[287,82,198,395],[1240,112,170,375],[2310,84,145,365]];
 const patrols=[['mouse',645,365,65],['crow',940,286,68],['mouse',1418,375,43],['crow',1960,255,72],['mouse',2750,385,66]];
-let defeated,climbing;
+let defeated,climbing,under,power,extra,strike,cool,phase,warp,dest,flash;
+const drains=[[190,395],[2100,305]],tunnels=[[100,410],[900,410]],rocks=[[0,1000,410],[220,155,325],[425,150,235],[625,155,325]];
+function hit(a,b){return strike>.045&&(a-x)*face>=-9&&(a-x)*face<(power?115:82)&&Math.abs(b-y+32)<48}
+function pipe(){if(warp||!ground)return;let i=(under?tunnels:drains).findIndex(([a,b])=>Math.abs(a-x)<46&&Math.abs(y-b)<4);if(i<0)return;dest=i;warp=.66;sound(600,-480)}
+
 function enemyPosition([kind,center,floor,range],i){
  const phase=time*(kind==='crow'?2:1.55)+i;
  return [center+Math.sin(phase)*range,floor+(kind==='crow'?18*Math.sin(phase*2):0),Math.cos(phase)>0?1:-1]
 }
-function reset(){defeated=new Set();climbing=false;x=90;y=395;vy=0;face=1;ground=true;cam=0;lives=9;hp=3;checkpoint=0;inv=0;bossX=3170;shots=[];nextShot=1;grace=0;buffer=0}
+function reset(){under=power=extra=false;strike=cool=phase=warp=flash=0;defeated=new Set();climbing=false;x=90;y=395;vy=0;face=1;ground=true;cam=0;lives=9;hp=3;checkpoint=0;inv=0;bossX=3170;shots=[];nextShot=1;grace=0;buffer=0}
 reset();start.onclick=()=>{start.blur();if(stage==="paused"){toggle();return}sound(440);reset();picked.clear();stage='play';panel.hidden=true};
-function key(k,v){if(k==='j'&&v&&!keys.j)buffer=.14;keys[k]=v}
-const bindings={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',Space:'j',ArrowUp:'j',KeyW:'j'};
+function key(k,v){if(stage==='play'&&v&&!keys[k]&&!warp){if(k==='u')pipe();if(k==='a'&&cool<=0){strike=.26;cool=.36;sound(390,-290)}}if(k==='j'&&v&&!keys.j)buffer=.14;keys[k]=v}
+const bindings={ArrowDown:'u',KeyS:'u',KeyX:'a',KeyF:'a',ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',Space:'j',ArrowUp:'j',KeyW:'j'};
 onkeydown=e=>{if(e.repeat&&['Space','Enter','KeyP','Escape'].includes(e.code))return;if(e.code==='KeyP'||e.code==='Escape')toggle();if(stage!=='play'&&['Enter','Space'].includes(e.code)){e.preventDefault();start.click();return}if(bindings[e.code]&&stage==='play'){e.preventDefault();key(bindings[e.code],true)}};onkeyup=e=>key(bindings[e.code],false);
 document.querySelectorAll('[data-k]').forEach(b=>{b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);key(b.dataset.k,true)};b.onlostpointercapture=()=>key(b.dataset.k,false)});onblur=()=>{for(const k in keys)keys[k]=false};
-function end(win){stage='end';panel.hidden=false;title.textContent=win?'The fence is yours.':'Out of lives';msg.textContent=win?'The squirrel yields the orchard gate.':'The garden is ready for another run.';start.textContent='Play again'}
-function hurt(){sound(160,-100);burst(x,y-22);if(--lives<=0)return end(false);cam=checkpoint?2310:0;x=checkpoint?2630:90;y=checkpoint?385:395;vy=0;inv=1.3;shots=[];ground=true}
-function step(d){if(stage==="paused")return;time+=d;for(let p of sparks){p.x+=p.v*d;p.y+=p.w*d;p.w+=600*d;p.t-=d}sparks=sparks.filter(p=>p.t>0);if(stage!=='play')return;inv-=d;buffer-=d;grace=ground?.1:grace-d;
-let move=(+!!keys.r)-(+!!keys.l);const before=x;climbing=false;if(move)face=move;x=Math.max(28,Math.min(3430,x+move*300*d));
-for(const [left,width,top,base] of walls){
+function end(win){stage='end';panel.hidden=false;title.textContent=win?'Luna is free!':'Out of lives';msg.textContent=win?'Rook flees across the rooftops. Luna and Milo walk home together. Apples found — '+picked.size+' / 12.':'The garden is ready for another run.';start.textContent='Play again'}
+function hurt(){climbing=false;strike=0;sound(160,-100);burst(x,y-22);if(--lives<=0)return end(false);cam=checkpoint?2310:0;x=checkpoint?2630:90;y=checkpoint?385:395;vy=0;inv=1.3;shots=[];ground=true}
+function step(d){if(stage==="paused")return;time+=d;for(let p of sparks){p.x+=p.v*d;p.y+=p.w*d;p.w+=600*d;p.t-=d}sparks=sparks.filter(p=>p.t>0);if(stage!=='play')return;if(warp>0){let was=warp;warp=Math.max(0,warp-d);if(was>.33&&warp<=.33){under=!under;[x,y]=(under?tunnels:drains)[dest];cam=under?0:Math.max(0,x-320);shots=[];vy=0;inv=1;climbing=false;sparks=[];sound(275)}return}
+strike=Math.max(0,strike-d);cool-=d;flash-=d;if(ground)extra=power;inv-=d;buffer-=d;grace=ground?.1:grace-d;
+let move=(+!!keys.r)-(+!!keys.l);const before=x;climbing=false;if(move)face=move;x=Math.max(28,Math.min(under?972:3430,x+move*300*d));
+for(const [left,width,top,base] of under?[]:walls){
  if(y<=top||y-39>=base)continue;
  const right=left+width;
  const side=before<=left-13&&x>=left-14?1:before>=right+13&&x<=right+14?-1:0;
  if(side&&move===side){x=side===1?left-14:right+14;y=Math.max(top,y-155*d);vy=0;climbing=true;ground=false;
  if(y===top){x+=side*17;ground=true;climbing=false}break}
 }
-if(buffer>0&&grace>0){sound(370);vy=-585;ground=false;grace=buffer=0}
+if(climbing)phase+=d*155/60;else if(ground)phase+=Math.abs(x-before)/78;
+if(buffer>0&&!climbing&&(grace>0||extra)){if(grace<=0){extra=false;burst(x,y)}sound(370);vy=-585;ground=false;grace=buffer=0}
 let old=y;if(!climbing)vy+=1450*d;y+=vy*d;ground=false;
-for(const [a,w,h] of [...fence,...walls])if(x>a-6&&x<a+w+6&&old<=h+.1&&y>=h&&vy>=0){y=h;ground=true;vy=0;break}
+for(const [a,w,h] of under?rocks:[...fence,...walls])if(x>a-6&&x<a+w+6&&old<=h+.1&&y>=h&&vy>=0){y=h;ground=true;vy=0;break}
+if(under){if(!power&&Math.hypot(x-500,y-235)<53){power=extra=true;burst(500,195);sound(880,700)}return}
 for(let i=0;i<patrols.length;i++){
  if(defeated.has(i))continue;
  const [ex,ey]=enemyPosition(patrols[i],i),head=ey-22;
+ if(hit(ex,ey-15)){defeated.add(i);burst(ex,ey-15);sound(545);continue}
  if(Math.abs(x-ex)>27)continue;
  if(vy>0&&old<=head+2&&y>=head){burst(ex,ey-15);sound(600);defeated.add(i);vy=-415;y=head;ground=false}
  else if(inv<=0&&y>head+2&&y-35<ey){hurt();return}
@@ -41,26 +49,79 @@ for(let i=0;i<patrols.length;i++){
 if(y>600){hurt();return}if(x>2600&&ground)checkpoint=1;
 bossX=3160+Math.sin(time*1.7)*115;
 if(x>2650&&(nextShot-=d)<=0){shots.push({x:bossX-30,y:335,v:x<bossX?-220:220});nextShot=2.6}
-for(const s of shots)s.x+=s.v*d;shots=shots.filter(s=>Math.abs(s.x-bossX)<620);
-if(inv<=0&&Math.abs(x-bossX)<49&&y>310&&old<330&&vy>0){burst(bossX,315);sound(780);hp--;vy=-530;y=311;inv=.48;if(!hp)end(true)}
+for(const s of shots)s.x+=s.v*d;shots=shots.filter(s=>!hit(s.x,s.y)&&Math.abs(s.x-bossX)<620);
+if(flash<=0&&hit(bossX,340)){flash=.55;burst(bossX,330);sound(470);inv=.5;if(!--hp)end(true)}
+else if(flash<=0&&inv<=0&&Math.abs(x-bossX)<49&&y>310&&old<330&&vy>0){burst(bossX,315);sound(780);flash=.55;hp--;vy=-530;y=311;inv=.48;if(!hp)end(true)}
 else if(inv<=0&&((Math.abs(x-bossX)<39&&y>328)||shots.some(s=>Math.abs(s.x-x)<18&&s.y<y&&s.y>y-45)))hurt();
 for(let [a,b] of apples)if(!picked.has(a)&&Math.hypot(a-x,b-y+25)<36){picked.add(a);burst(a,b);sound(740+picked.size*25)}cam+=(Math.min(2470,Math.max(0,x-320))-cam)*(1-Math.exp(-8*d))}
 
-const apples=[[205,358],[330,161],[493,282],[788,258],[1088,238],[1295,130],[1524,278],[1817,230],[2176,235],[2352,105],[2543,293],[2880,305]],picked=new Set();
+const apples=[[240,346],[330,161],[493,282],[788,258],[1088,238],[1295,130],[1524,278],[1817,230],[2176,235],[2352,105],[2543,293],[2880,305]],picked=new Set();
 let sparks=[],ac;
 function sound(f,r=230){try{ac??=new AudioContext();let o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.value=f;o.frequency.exponentialRampToValueAtTime(f+r,t+.15);g.gain.value=.065;g.gain.exponentialRampToValueAtTime(.001,t+.21);o.connect(g).connect(ac.destination);o.start();o.stop(t+.22)}catch{}}
 function burst(a,b){for(let i=0;i<15;i++)sparks.push({x:a,y:b,v:Math.random()*340-170,w:-Math.random()*300,t:.5})}
-function toggle(){if(stage==='play'){stage='paused';panel.hidden=false;title.textContent='Paused';msg.textContent='Hold toward a wall to climb. Jump to pounce.';start.textContent='Resume'}else if(stage==='paused'){stage='play';panel.hidden=true}pause.blur()}
+function toggle(){if(stage==='play'){stage='paused';panel.hidden=false;title.textContent='Paused';msg.textContent='Hold toward walls to climb. Press X to strike and ↓ near a pipe to enter.';start.textContent='Resume'}else if(stage==='paused'){stage='play';panel.hidden=true}pause.blur()}
 pause.onclick=toggle;addEventListener('blur',()=>{if(stage==='play')toggle()});
 const q=ctx,tiles=[[15,20,178,153],[198,48,197,106],[400,20,198,125],[10,250,170,117],[200,181,185,177],[401,177,199,195],[4,390,190,197],[202,378,196,210],[401,379,199,215]];
 function img(i,a,b,w,h=w*tiles[i][3]/tiles[i][2],dir=1,rot=0){q.save();q.translate(a,b);q.scale(dir,1);q.rotate(rot);q.drawImage(art[1],...tiles[i].map(n=>n*2.09),-w/2,-h,w,h);q.restore()}
 function dot(a,b,w,h,col,ang=0){q.fillStyle=col;q.beginPath();q.ellipse(a,b,w,h,ang,0,7);q.fill()}
 function apple(a,b){q.save();q.translate(a,b);dot(0,0,14,14,'#fff4ac');dot(0,0,12,12,'#8f2d27');dot(-1,-2,10,9,'#fa4430');dot(-5,-5,3,2,'#fff7cc',-.7);dot(4,-12,7,3,'#486f29',-.55);q.restore()}
 function tag(a,w,label){q.fillStyle='#0a182aec';q.beginPath();q.roundRect(a,16,w,37,19);q.fill();q.fillStyle='#fff4ce';q.font='bold 17px system-ui';q.fillText(label,a+16,41)}
+function part(i,a,b,w,h){
+ const r=[[38,13,535,310],[10,360,137,215],[180,373,85,197],[294,387,130,183],[456,360,134,214]][i],k=art[2].width/600;
+ q.drawImage(art[2],...r.map(v=>v*k),a,b,w,h)
+}
+function friend(rook,a,b,f=1){
+ let im=art[5],u=im.width/500;q.save();q.translate(a,b);q.scale(f,1);
+ if(rook)q.drawImage(im,187*u,0,313*u,im.height,-67,-99,134,99);
+ else q.drawImage(im,0,0,187*u,im.height,-32,-80,64,80);q.restore()
+}
+function milo(){
+ q.save();q.translate(x,y);q.scale(face,1);
+ if(climbing){q.translate(14,-23);q.rotate(-Math.PI/2)}
+ let gait=climbing||ground&&(keys.l||keys.r),air=!climbing&&!ground;
+ let rise=gait?Math.sin(phase*Math.PI*4)*1.6:Math.sin(time*3)*.8;
+ let swing=strike>0?Math.sin((1-strike/.26)*Math.PI):0;
+ function leg(front,far){
+ let root=(front?15:-18)+(far?-4:2),top=-27+rise;
+ let t=(phase+(front?.08:0)+(far?.5:0))%1;
+ let dx=far?-4:3,dy=0;
+ if(gait){
+ let stride=climbing?30:39;
+ dx=t<.5?stride*(.25-t)*2:-stride*.5*Math.cos((t-.5)*Math.PI*2);
+ dy=t<.5?0:-12*Math.sin((t-.5)*Math.PI*2)
+ }else if(air){dx=(front?1:-1)*(far?12:23);dy=far?-8:-14}
+ if(front&&!far&&strike>0){dx=34*swing;dy=-swing*(18+24*strike/.26)}
+ let length=Math.hypot(dx,dy-top);q.save();q.translate(root,top);q.rotate(-Math.atan2(dx,dy-top));
+ if(far)q.filter='brightness(65%)';
+ if(front)part(2,-6,-5,12,length+5);else part(3,-11,-7,22,length+7);
+ q.restore()
+ }
+ q.save();q.translate(-24,-25+rise);q.rotate((air?-1.6:gait?-1.16:-.36)+.2*Math.sin(phase*6.28+time*3));part(1,-21,-40,26,43);q.restore();
+ leg(false,true);leg(true,true);part(0,-47,-63+rise,94,54);leg(false,false);leg(true,false);
+ if(strike>0){q.save();q.translate(18,-28);q.rotate(.92-1.9*strike/.26);q.globalAlpha=swing;q.strokeStyle=power?'#79ffff':'#fff5bf';q.lineCap='round';
+ for(let j=0;j<3;j++){q.lineWidth=3-j*.55;q.beginPath();q.arc(0,0,(power?86:55)-j*7,-.78,.55);q.stroke()}q.restore()}
+ q.restore()
+}
+function label(a,b,s){
+ q.save();q.font='bold 16px system-ui';let w=q.measureText(s).width+26;q.fillStyle='#0a192bf2';q.beginPath();q.roundRect(a-w/2,b-20,w,31,13);q.fill();q.textAlign='center';q.fillStyle='#fff0bf';q.fillText(s,a,b+1);q.restore()
+}
+function grotto(){
+ q.drawImage(art[3],0,0,1000,500);
+ for(let [a,w,b] of rocks){
+ let g=q.createLinearGradient(0,b,0,b+68);g.addColorStop(0,'#277688');g.addColorStop(1,'#071327');
+ q.fillStyle=g;q.beginPath();q.roundRect(a,b,w,w===1000?100:40,10);q.fill();
+ for(let i=4;i<w-5;i+=24){dot(a+i+6,b+6,12,5,'#62beb6');dot(a+i+7,b+3,10,2,'#b2ffed')}
+ }
+ if(!power){let b=193+6*Math.sin(time*3);q.save();q.shadowColor='#ffde50';q.shadowBlur=35;dot(500,b,17,19,'#f5a432');dot(500,b-19,6,6,'#ffe795');dot(500,b+19,6,6,'#ffe795');dot(500,b+12,22,5,'#fff19a');dot(493,b-3,4,9,'#fffbbd');q.restore()}
+ label(500,115,power?'Bell awakened  •  Jump again in midair':'Luna’s bell  •  Climb the stones')
+}
 function draw(){
 q.setTransform(2,0,0,2,0,0);
-q.drawImage(art[0],-cam*.19,-53+Math.max(0,300-y)*.055,1470,735);
+if(stage==='intro'){q.drawImage(art[4],0,0,1000,500);return}
+if(!hp){q.drawImage(art[0],0,0,1000,500);img(0,660,413,179,154);friend(false,793,411);return}
+if(!under)q.drawImage(art[0],-cam*.19,-53+Math.max(0,300-y)*.055,1470,735);
 q.save();q.translate(-cam,0);
+if(under)grotto();else{
 img(8,3340,393,228,246);
 for(let [a,w,b] of fence){
  if(a+w<cam||a>cam+1000)continue;
@@ -72,18 +133,19 @@ for(let [a,w,b,h] of walls){
  for(let k=h;k>b+w;k-=w*.82)img(6,a+w/2,k+4,w*1.08,w*1.1);
  img(6,a+w/2,b+w*1.17,w*1.08,w*1.2)
 }
+friend(false,3375,385);
 for(let [a,b] of apples)if(!picked.has(a))apple(a,b+4*Math.sin(time*3+a));
 patrols.forEach((e,i)=>{if(defeated.has(i))return;let [a,b,f]=enemyPosition(e,i);if(e[0]==='mouse'){dot(a,b,22,4,'#26173188');img(3,a,b,51,34+Math.sin(time*16)*2,-f)}else img(4,a,b+7,63,55+8*Math.sin(time*12),-f,.13*Math.sin(time*10))});
-if(hp){dot(bossX,385,55,9,'#29152599');img(5,bossX,388,119,112+Math.sin(time*5)*3,x<bossX?1:-1)}
+if(hp){dot(bossX,385,55,9,'#29152599');q.globalAlpha=flash>0?.55:1;friend(true,bossX,388+Math.sin(time*5)*2,x<bossX?1:-1);q.globalAlpha=1}
 for(let s of shots){dot(s.x,s.y,10,13,'#fbb94f');dot(s.x,s.y-6,12,6,'#593423');dot(s.x-4,s.y+3,2,4,'#fff0ad')}
+}
+for(let [a,b] of under?tunnels:drains){
+ part(4,a-38,b-58,76,63);
+ if(Math.abs(x-a)<148&&y>b-80)label(a,b-93,under?(a<500?'↓  Orchard':'↓  Shortcut'):'↓  Enter pipe')
+}
 if(ground)dot(x,y,32,6,'#21132999');
 q.globalAlpha=inv>0&&Math.sin(time*35)>0?.45:1;
-let run=stage==='play'&&(keys.l||keys.r),beat=Math.sin(time*23);
-if(climbing)img(1,x+face*14,y-16,82,46,face,-1.28+beat*.06);
-else if(!ground)img(2,x,y,94,55,face,vy*.00034);
-else if(run)img(1,x,y-Math.max(0,beat)*6,83+beat*7,48-beat*4,face,beat*.045);
-else img(0,x,y+2,76,65+Math.sin(time*3)*1.5,face);
-q.globalAlpha=1;
+milo();q.globalAlpha=1;
 for(let p of sparks)dot(p.x,p.y,3,6,'#ffe692',p.v+time*7);
 q.restore();
 let shade=q.createLinearGradient(0,406,0,500);shade.addColorStop(0,'#06152900');shade.addColorStop(1,'#061529ea');q.fillStyle=shade;q.fillRect(0,406,1000,94);
@@ -92,8 +154,9 @@ for(let i=0;i<48;i++){
  dot(a,b,2,2,'#fff5aebb');dot(a,b,5,5,'#ffdd6829')
 }
 for(let i=0;i<90;i++){let a=(i*93-cam*1.26+4400)%1100;dot(a,510+13*Math.sin(i*7),12,29+i%12,i%2?'#0c2831':'#10343a',Math.sin(i+time*.7))}
-if(stage==='intro'){img(0,745,371,191,163+Math.sin(time*3)*2)}if(stage==='play'){tag(18,77,'♥  '+lives);tag(104,114,'      '+picked.size+' / 12');apple(126,35);if(x>2550)tag(705,278,'Squirrel   '+('◆ '.repeat(hp))+'   Pounce!')}
-document.getElementById('status').textContent=checkpoint?'Orchard gate checkpoint':'Apple Tree Lane'
+if(stage==='play'){tag(18,77,'♥  '+lives);tag(104,114,'      '+picked.size+' / 12');apple(126,35);if(power)tag(225,226,'✦ Double jump + reach');if(x>2550)tag(705,278,'Rook   '+('◆ '.repeat(hp))+'   Strike or jump')}
+if(warp){q.fillStyle='rgba(3,10,26,'+Math.sin(warp*Math.PI/.66)+')';q.fillRect(0,0,1000,500)}
+document.getElementById('status').textContent=under?'Bellwater Hollow':checkpoint?'Orchard gate checkpoint':'Apple Tree Lane'
 }
 let last=0;function frame(t){let dt=Math.min(.05,(t-last)/1000);last=t;while(dt>.00001){let d=Math.min(dt,1/120);step(d);dt-=d}draw();requestAnimationFrame(frame)}
 Promise.all(art.map(i=>i.decode())).then(()=>requestAnimationFrame(frame))
