@@ -25,6 +25,13 @@
       catch (error) { console.warn('Banner could not be loaded.', error); }
     });
   }
+  // Keep the arcade catalog placement and one lower slot on guided games.
+  if (location.pathname !== '/' && location.pathname !== '/index.html') {
+    const guided = document.querySelector('.game-guide');
+    document.querySelectorAll('.daft-ad-band').forEach(band => {
+      if (!guided || !band.querySelector('[data-ad-slot="7846798403"]')) band.remove();
+    });
+  }
   requestBanners();
   // Hidden narrow-screen slots are requested only if they later become visible.
   window.addEventListener('resize', requestBanners, {passive:true});
