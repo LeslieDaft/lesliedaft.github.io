@@ -1,35 +1,39 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chalk Circuit · Daft Arcade</title><style>
-*{box-sizing:border-box}body{margin:0;background:#182427;color:#f8f4e6;font:16px system-ui,sans-serif}main{width:min(100%,520px);margin:auto;padding:18px}a{color:#c6ddd2}h1{font-size:clamp(40px,9vw,60px);line-height:1;letter-spacing:-.07em;margin:22px 0 10px}p{line-height:1.45}header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}#wall{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:10px;background:repeating-linear-gradient(158deg,#435254 0 31px,#405052 32px 35px,#495759 36px 68px);border-radius:12px}#wall>*{aspect-ratio:1;display:grid;place-items:center}button{font:inherit;cursor:pointer;color:inherit}#wall button{width:78%;height:64%;align-self:center;justify-self:center;border-radius:45% 55% 39% 32%;background:#718080;border:2px solid transparent;box-shadow:inset 0 -4px #0003;font-weight:bold}#wall button:disabled{cursor:default;color:white;opacity:1}#wall button.reach{border:3px solid #fff2ad;background:#686544}#wall button.finish{background:#ac4936}#wall button.here{background:#bbf29a;color:#142a24}button:focus-visible,a:focus-visible{outline:3px solid white;outline-offset:2px}footer button{background:#d5edaa;border:0;border-radius:6px;color:#142422;padding:10px 15px;font-weight:bold}#message{min-height:44px}small{color:#c4d4cb}</style></head><body><main><header><a href="../">← Daft Arcade</a><small id="round"></small></header><h1>Chalk Circuit</h1><p>Climb from <b>YOU</b> to <b>TOP</b> in as few moves as possible. Each reach goes two spaces one way and one sideways, like a chess knight. Pick any outlined hold.</p><div id="wall" role="group" aria-label="Climbing wall"></div><p id="message" role="status"></p><footer><button id="reset">Retry route</button><button id="next" hidden>Next route →</button></footer></main><script>
-const wall=document.getElementById('wall'),message=document.getElementById('message'),next=document.getElementById('next');
-let route=1,total=0,holds,start,goal,par,position,moves;
-function adjacent(a,b){return Math.abs(a%6-b%6)*Math.abs(Math.floor(a/6)-Math.floor(b/6))===2}
-function generate(){
- let seed=route*9781;function random(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
- do{
- start=30+Math.floor(random()*6);holds=Array.from({length:36},(_,i)=>i===start||random()<0.66);
- const distance=Array(36).fill(-1),queue=[start];distance[start]=0;
- for(const from of queue){for(let to=0;to<36;to++){if(holds[to]&&distance[to]<0&&adjacent(from,to)){distance[to]=distance[from]+1;queue.push(to)}}}
- goal=distance.slice(0,6).indexOf(Math.max(...distance.slice(0,6)));par=distance[goal];
- }while(par<4);restart()
-}
-function restart(){position=start;moves=0;draw()}
-function draw(){
- const won=position===goal;wall.replaceChildren();
- for(let i=0;i<36;i++){const cell=document.createElement(holds[i]?'button':'span');
- if(holds[i]){const reach=!won&&adjacent(position,i);
- cell.className=[reach?'reach':'',i===goal?'finish':'',i===position?'here':''].join(' ');
- cell.textContent=i===position?'YOU':i===goal?'TOP':'•';cell.disabled=!reach;
- cell.setAttribute('aria-label',(i===goal?'Top hold':'Hold')+' row '+(1+Math.floor(i/6))+', column '+(1+i%6));
- cell.onclick=()=>{position=i;moves++;draw();(wall.querySelector('button:enabled')||next).focus({preventScroll:true})}}
- wall.append(cell)}
- document.getElementById('round').textContent='Route '+route+' / 5';
- message.textContent=won?(moves===par?'Perfect route! ':'Topped out! ')+moves+' moves · par '+par:'Moves '+moves+' · Par '+par;
- next.hidden=!won;next.textContent=route===5?'Finish circuit':'Next route →'
-}
-document.getElementById('reset').onclick=restart;
-next.onclick=()=>{if(route===6){route=1;total=0;document.getElementById('reset').hidden=false;generate();return}
- total+=moves-par;route++;if(route<=5){generate();return}
- message.textContent='Circuit complete! '+(total===0?'All five routes on par.':total+' moves over par across five routes.');document.getElementById('reset').hidden=true;next.textContent='Play again'};
-generate();
-</script></body></html>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chalk Circuit · Isaac's Arcade</title><style>
+*{box-sizing:border-box}body{margin:0;background:#191c1b;color:#faf6ea;font:16px system-ui}main{max-width:800px;margin:auto;padding:12px}header,.bar{display:flex;align-items:center;justify-content:space-between;gap:10px}a{color:#ddd6c7}h1{font: bold clamp(26px,5vw,44px) Georgia;margin:7px 0}select,button{background:#303633;color:white;border:1px solid #71746a;border-radius:6px;padding:10px;font:inherit}button{cursor:pointer}button:focus-visible,canvas:focus-visible{outline:3px solid #ffd697}canvas{display:block;width:100%;height:min(57vh,560px);background:#524c43;touch-action:manipulation;border-radius:8px}meter{width:100%;height:18px;accent-color:#91d3ae}#act{background:#f2b46b;color:#211d17;font-weight:bold;flex:1}.hud{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:8px 0}label{font-size:14px}p{margin:8px 0;font-size:14px;color:#ded9cb}#status{min-height:20px;font-weight:600}</style>
+<main><header><a href="../">← Arcade</a><select id="routes" aria-label="Choose route"></select></header><h1>Chalk Circuit</h1><canvas id="wall" tabindex="0" aria-label="Climbing wall. Tap the outlined handhold to reach, then the foothold to stabilize. Space performs each action."></canvas><div class="hud"><label>Hand strength <span id="pct"></span><meter id="grip" max="100"></meter></label><label id="progress"></label></div><div class="bar"><button id="act"></button><button id="reset">Restart</button></div><p id="status" aria-live="polite"></p><p>Tap the outlined hold or press Space to reach. When Isaac catches it, plant his foot to steady him. Wait in balance to regain strength before the next move.</p></main>
+<script>
+const routes=[['V0','Warm Stone',6,14,4,28],['V1','The Ramp',7,22,6,25],['V2','Sidepull Seam',8,29,8,22],['V4','Copper Traverse',9,37,11,19],['V6','Thin Air',10,43,15,16]];
+const $=id=>document.getElementById(id),canvas=$('wall'),g=canvas.getContext('2d'),picker=$('routes');
+routes.forEach(([v,name],i)=>picker.add(new Option(v+' · '+name,i)));
+let grade,route,n,step,phase,power,phaseTime,last=0,holds,feet,cam,terrain;
+const mix=(a,b,t)=>a+(b-a)*t, blend=(a,b,t)=>({x:mix(a.x,b.x,t),y:mix(a.y,b.y,t)}),clamp=t=>Math.max(0,Math.min(1,t));
+function reset(){grade=+picker.value;route=routes[grade];n=route[2];step=0;power=100;cam=0;holds=[];feet=[];
+for(let i=-1;i<=n;i++){let side=i%2===0?-1:1,center=194+Math.sin(i*.76+grade)*route[3];holds[i]={x:center+side*(23+grade*2),y:270-i*(22+grade*1.5)};feet[i]={x:center+side*(21+grade),y:holds[i].y+96+(i%3)*3}}
+terrain=rock();setPhase('ready')}
+function setPhase(p){phase=p;phaseTime=0;let labels={ready:'Reach for hold',reach:'Reaching…',hang:'Plant foot',plant:'Shifting weight…',fall:'Try again',won:grade===4?'Climb again':'Next route'};
+$('act').textContent=labels[p];$('act').disabled=['reach','plant'].includes(p);$('status').textContent=({ready:step?'Balanced. Breathe, or reach again.':'Isaac is on the starting holds.',reach:'Reaching with '+(step%2?'left':'right')+' hand…',hang:'Hold caught! Plant the foot before grip runs out.',plant:'Pressing through the shoe…',fall:'Grip exhausted. Isaac came off the wall.',won:'Top reached! Isaac finished '+route[0]+' '+route[1]+'.'})[p]}
+function action(){if(phase==='ready'){power-=5+grade*1.25;setPhase(power<=0?'fall':'reach')}else if(phase==='hang')setPhase('plant');else if(phase==='fall')reset();else if(phase==='won'){picker.value=(grade+1)%routes.length;reset()}}
+$('act').onclick=action;$('reset').onclick=reset;picker.onchange=reset;onkeydown=e=>{if(e.code==='Space'&&![picker,$('reset')].includes(document.activeElement)){e.preventDefault();if(!e.repeat)action()}};
+function rock(){let c=document.createElement('canvas');c.width=700;c.height=960;let ctx=c.getContext('2d'),img=ctx.createImageData(700,960);
+function hash(x,y){let a=Math.imul(x,374761393)+Math.imul(y+grade*91,668265263);a=Math.imul(a^(a>>>13),1274126177);return ((a^(a>>>16))>>>0)/4294967296}
+function noise(x,y){let i=Math.floor(x),j=Math.floor(y),u=x-i,v=y-j;u=u*u*(3-2*u);v=v*v*(3-2*v);return mix(mix(hash(i,j),hash(i+1,j),u),mix(hash(i,j+1),hash(i+1,j+1),u),v)}
+for(let y=0,k=0;y<960;y++)for(let x=0;x<700;x++,k+=4){let w=noise(x/140,y/140),f=y*.031+x*.013+2.6*w+.3*noise(x/25,y/23),seam=f-Math.floor(f),v=72+50*w+25*noise(x/19,y/13)+25*(hash(x,y)-.5)+14*Math.sin(f*6.28)-36*Math.exp(-seam*22)+17*Math.exp(-(1-seam)*27)-18*x/700;img.data[k]=v*1.2;img.data[k+1]=v*1.05;img.data[k+2]=v*.91;img.data[k+3]=255}ctx.putImageData(img,0,0);return c}
+function oval(x,y,rx,ry,color){g.fillStyle=color;g.beginPath();g.ellipse(x,y,rx,ry,0,0,7);g.fill()}
+function tube(a,b,r,s,light,dark){let dx=b.x-a.x,dy=b.y-a.y,l=Math.hypot(dx,dy)||1,u=-dy/l,v=dx/l;let grad=g.createLinearGradient(a.x-u*r,a.y-v*r,a.x+u*r,a.y+v*r);grad.addColorStop(0,dark);grad.addColorStop(.65,light);grad.addColorStop(1,dark);g.fillStyle=grad;g.beginPath();g.moveTo(a.x+u*r,a.y+v*r);g.lineTo(b.x+u*s,b.y+v*s);g.arc(b.x,b.y,s,Math.atan2(v,u),Math.atan2(-v,-u),true);g.lineTo(a.x-u*r,a.y-v*r);g.closePath();g.fill();oval(a.x,a.y,r,r,grad)}
+function limb(a,b,len,side,leg){let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,h=Math.sqrt(Math.max(1,len*len-d*d/4))*side,j={x:(a.x+b.x)/2-dy/d*h,y:(a.y+b.y)/2+dx/d*h};
+tube(a,j,leg?7:4.2,leg?5.5:3.8,leg?'#657176':'#d19b71',leg?'#252a2c':'#845e48');tube(j,b,leg?5.5:3.8,leg?3.7:2.4,leg?'#576166':'#deb18b',leg?'#23282a':'#936b53');oval(b.x,b.y,leg?7:4.2,leg?3.7:4,leg?'#242829':'#d1a581')}
+function contact(i,foot){let p=(foot?feet:holds)[i],r=foot?6:route[5]*.53;let x=p.x,y=p.y;
+oval(x+2,y+3,r+1,r*.52,'#362e26');let grad=g.createLinearGradient(x,y-r*.55,x+2,y+r*.65);grad.addColorStop(0,'#ece1cf');grad.addColorStop(.25,'#c2b09a');grad.addColorStop(.7,'#887465');grad.addColorStop(1,'#4a3f36');g.fillStyle=grad;g.beginPath();g.moveTo(x-r,y);g.bezierCurveTo(x-r*.6,y-r*.8,x+r*.6,y-r*.55,x+r,y-1);g.bezierCurveTo(x+r*.95,y+r*.8,x-r*.7,y+r*.73,x-r,y);g.fill()}
+let target,scale,ox,oy;
+function frame(t){let dt=document.hidden?0:Math.min(.05,(t-last)/1000);last=t;phaseTime+=dt;if(phase==='ready')power=Math.min(100,power+dt*(12-grade));if(phase==='reach'&&phaseTime>.53)setPhase('hang');if(phase==='hang'){power-=dt*(12+route[4]*1.55);if(power<=0){power=0;setPhase('fall')}}if(phase==='plant'&&phaseTime>.48){step++;setPhase(step===n?'won':'ready')}
+let W=canvas.clientWidth,H=canvas.clientHeight,dpr=Math.min(2,devicePixelRatio||1);if(canvas.width!==Math.round(W*dpr)||canvas.height!==Math.round(H*dpr)){canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr)}scale=Math.min(W/360,H/315);ox=W/2-194*scale;cam=mix(cam,step*(22+grade*1.5),1-Math.exp(-dt*6));oy=H*.56-(270-cam)*scale;g.setTransform(dpr*scale,0,0,dpr*scale,ox*dpr,oy*dpr);g.drawImage(terrain,-500,-500,1400,1200);
+for(let i=-1;i<=n;i++){contact(i,true);contact(i,false)}
+let next=Math.min(n,step+1),moving=['reach','hang','plant'].includes(phase),handT=phase==='reach'?clamp(phaseTime/.53):moving?1:0,footT=phase==='plant'?clamp(phaseTime/.48):0,hand=blend(holds[step-1],holds[next],handT),foot=blend(feet[step-1],feet[next],footT),side=step%2===0?1:-1;
+let cx=(holds[step].x+hand.x+feet[step].x+foot.x)/4+(phase==='hang'?Math.sin(phaseTime*5)*3:0),cy=(holds[step].y+hand.y)/2+53;
+target=phase==='ready'?holds[next]:phase==='hang'?feet[next]:null;if(target){g.strokeStyle=phase==='hang'?'#a4f2db':'#ffcc80';g.lineWidth=2;g.beginPath();g.ellipse(target.x,target.y,20,13,0,0,7);g.stroke()}
+g.save();if(phase==='fall')g.translate(0,Math.min(430,phaseTime*phaseTime*520));let hip={x:cx,y:cy+11},neck={x:cx+1,y:cy-20};
+for(let s of [-1,1]){limb({x:cx+s*7,y:hip.y},s===side?foot:feet[step],31,-s,true);limb({x:cx+s*11,y:neck.y+4},s===side?hand:holds[step],26,s,false)}
+tube(hip,neck,9,13,'#c85a35','#662e22');tube({x:cx,y:cy+8},{x:cx,y:cy+14},9,9,'#515b62','#293035');oval(cx+2,cy+10,5,6,'#b9a887');oval(cx+1,cy-29,7.5,10,'#ab8061');oval(cx,cy-32,8,8,'#49382e');oval(cx-2,cy-35,5,3,'#604b39');g.restore();
+$('pct').textContent=Math.ceil(Math.max(0,power))+'%';$('grip').value=power;$('progress').textContent=route[0]+'   ·   Move '+step+' / '+n;requestAnimationFrame(frame)}
+canvas.onpointerdown=e=>{if(!target)return;let box=canvas.getBoundingClientRect(),x=(e.clientX-box.left-ox)/scale,y=(e.clientY-box.top-oy)/scale;if(Math.hypot(x-target.x,y-target.y)<28)action()};reset();requestAnimationFrame(frame)
+</script></html>
