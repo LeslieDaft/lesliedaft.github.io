@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#080e18">
+<meta name="description" content="Play Ander's FPS Chess. Defend your king against the computer and fight every capture in first person.">
+<title>Ander's FPS Chess | Daft Arcade</title>
+<link rel="canonical" href="https://lesliedaft.github.io/anders-fps-chess/">
+<meta property="og:title" content="Ander's FPS Chess | Daft Arcade">
+<meta property="og:site_name" content="Daft Arcade">
+<meta property="og:description" content="Play chess against the computer and fight each capture in a first-person duel. Six weapons, three difficulty levels and Quick Duel mode.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://lesliedaft.github.io/anders-fps-chess/">
+<meta property="og:image" content="https://lesliedaft.github.io/anders-fps-chess/cover.webp">
+<meta property="og:image:alt" content="An ivory chess knight in battle armor above a ruined chessboard">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Ander's FPS Chess","url":"https://lesliedaft.github.io/anders-fps-chess/","image":"https://lesliedaft.github.io/anders-fps-chess/cover.webp","description":"Play chess against the computer and fight each capture in a first-person duel. Six weapons, three difficulty levels and Quick Duel mode.","genre":["Chess","First-person shooter"],"gamePlatform":"Web browser","playMode":"https://schema.org/SinglePlayer","isAccessibleForFree":true,"inLanguage":"en"}</script>
+<link rel="icon" href="crest.svg">
+<link rel="preload" as="image" href="cover.webp">
+<link rel="preload" as="font" type="font/woff" crossorigin href="font/oswald.woff">
+<link rel="stylesheet" href="style.css">
+<style>
+.arcade-home{position:absolute;top:clamp(16px,3.8vh,50px);left:var(--left);color:#e3ecf3;text-shadow:0 1px 5px #000;letter-spacing:.11em;font:clamp(14px,1.18vw,22px) Barlow,sans-serif;display:inline-flex;align-items:center;min-height:38px;gap:.6em;text-transform:uppercase;text-decoration:none}
+.arcade-home svg{width:1.1em;height:1.1em;color:var(--amber)}
+.arcade-home:hover,.arcade-home:focus-visible{color:var(--amber)}
+@media(max-aspect-ratio:.84){.arcade-home{top:2.5vh;background:#060d18bd;padding:0 .7em;border-radius:4px;left:5vw}}
+@media(max-height:540px) and (orientation:landscape){.arcade-home{top:1.5vh;min-height:27px}}
+</style>
+</head>
+<body data-view="home">
+<main>
+  <div class="scenery"></div>
+  <canvas id="embers" aria-hidden="true"></canvas>
+  <section id="home" class="screen" aria-label="Main menu">
+    <a class="arcade-home" href="/" aria-label="Back to Daft Arcade"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M0 0h7v7H0zm9 0h7v7H9zM0 9h7v7H0zm9 0h7v7H9z"/></svg>Daft Arcade</a>
+    <div class="menu">
+      <h1 aria-label="Ander's FPS Chess">
+        <span class="maker"><img src="crest.svg" alt="">Ander's</span>
+        <svg aria-hidden="true" viewBox="0 0 656 158" class="title">
+          <defs>
+            <linearGradient id="gold" x2=".14" y2="1"><stop stop-color="#ffc454"/><stop offset="1" stop-color="#ff951a"/></linearGradient>
+            <linearGradient id="white" x2=".14" y2="1"><stop stop-color="#ffffff"/><stop offset="1" stop-color="#d8dee3"/></linearGradient>
+          </defs>
+          <g transform="translate(22 1) skewX(-8)" font-family="Oswald" font-size="177" stroke-width="5">
+            <text fill="url(#gold)" stroke="url(#gold)" x="-6" y="147" textLength="228" lengthAdjust="spacingAndGlyphs">FPS</text>
+            <text fill="url(#white)" stroke="url(#white)" x="244" y="147" textLength="386" lengthAdjust="spacingAndGlyphs">CHESS</text>
+          </g>
+        </svg>
+      </h1>
+      <p class="tag">Every capture is a first-person duel.</p>
+      <nav>
+        <button id="play" class="action primary"><span data-i="chess"></span><b>Play match</b><i></i></button>
+        <button id="quick" class="action"><span data-i="target"></span>Quick duel</button>
+        <button id="help" class="action"><span data-i="book"></span>How to play</button>
+      </nav>
+    </div>
+    <button id="level" aria-label="Choose CPU difficulty" aria-haspopup="dialog"><span data-i="level"></span>CPU difficulty <b>Standard</b><span data-i="down"></span></button>
+  </section>
+  <section id="board" class="screen" hidden>
+    <button id="brand" aria-label="Match menu"><img src="crest.svg" alt=""><span>Ander's<br><strong>FPS Chess</strong></span></button>
+    <div class="turn"><small id="round"></small><h2 id="turn"></h2></div>
+    <canvas id="grid" tabindex="0" aria-label="Chess board. Select a white piece then a marked square. Arrow keys to navigate, Enter to select."></canvas>
+    <div id="enemy" class="army"></div>
+    <div id="you" class="army"></div>
+    <aside id="log"><h3>Move history</h3><div></div></aside>
+    <div id="hint" aria-live="polite"></div>
+  </section>
+  <section id="arena" class="screen" hidden>
+    <canvas id="fps" tabindex="0" aria-label="Duel arena"></canvas>
+    <div id="touch">
+      <div id="stick"><i></i></div>
+      <button id="fire" aria-label="Fire" data-i="target"></button>
+      <button id="jump" aria-label="Jump" data-i="jump"></button>
+      <button id="reload" aria-label="Reload" data-i="reload"></button>
+      <button id="dash" aria-label="Dash" data-i="dash"></button>
+      <button id="aim" aria-label="Zoom" data-i="scope"></button>
+    </div>
+  </section>
+  <div class="tools">
+    <button id="sound" class="icon" aria-label="Mute" title="Mute"></button>
+    <button id="settings" class="icon" data-i="settings" aria-label="Settings" title="Settings"></button>
+    <button id="full" class="icon" data-i="full" aria-label="Full screen" title="Full screen"></button>
+    <button id="pause" class="icon" data-i="pause" aria-label="Pause" title="Pause (Esc)" hidden></button>
+  </div>
+  <div id="notice" role="status" hidden></div>
+  <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+</main>
+<script type="module" src="game.js"></script>
+</body></html>
